@@ -1,1 +1,279 @@
-<!DOCTYPE html><html><body style="background:#0b0f19;color:#fff;font-family:sans-serif;padding:24px;text-align:center;"><h2>My AI Assistant</h2><p>Native Permissions Ready!</p><button onclick="AndroidBridge.requestOverlay()">Overlay Permission</button><br><br><button onclick="AndroidBridge.openAccessibility()">Accessibility Settings</button></body></html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বিড়াল বন্ধু - বয়স ও রিপিট গেম</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #74b9ff, #a29bfe);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow: hidden;
+            color: #2d3436;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.9);
+            width: 100%;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: #6c5ce7;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        /* Cat Animation Area */
+        .cat-box {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.1s;
+            margin-bottom: 20px;
+        }
+
+        .cat-box:active {
+            transform: scale(0.95);
+        }
+
+        .speech-bubble {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            display: none;
+            z-index: 10;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 8px 8px 0;
+            border-style: solid;
+            border-color: #fff transparent;
+            display: block;
+            width: 0;
+        }
+
+        .cat-avatar {
+            font-size: 100px;
+            text-align: center;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Tabs / Sections */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: #d63031;
+        }
+
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input {
+            background: #dfe6e9;
+            text-align: center;
+        }
+
+        button {
+            background: #0984e3;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(9, 132, 227, 0.3);
+            transition: background 0.2s;
+        }
+
+        button:active {
+            background: #74b9ff;
+        }
+
+        .btn-green {
+            background: #00b894;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
+        }
+
+        /* Footer / App Info */
+        footer {
+            padding: 10px;
+            font-size: 0.8rem;
+            color: #636e72;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🐱 বিড়াল বন্ধু (অফলাইন)</h1>
+    </header>
+
+    <div class="main-container">
+        
+        <!-- Cat Visual & Talking Area -->
+        <div class="cat-box" onclick="petCat()">
+            <div class="speech-bubble" id="speechBubble">ম্যাঁও!</div>
+            <div class="cat-avatar" id="catEmoji">🐱</div>
+        </div>
+
+        <!-- Repeat Game Section -->
+        <div class="card">
+            និយាយ (কথা বলুন) & Repeat!
+            <input type="text" id="userInput" placeholder="এখানে কিছু লিখুন...">
+            <button onclick="makeCatSpeak()">বিড়ালকে দিয়ে বলাও 🗣️</button>
+        </div>
+
+        <!-- Cat Age Calculator Section -->
+        <div class="card">
+            <h2>বেড়ালের বয়স ক্যালকুলেটর</h2>
+            <input type="number" id="humanAge" placeholder="আপনার বিড়ালের বয়স (বছর)">
+            <button class="btn-green" onclick="calculateCatAge()">বয়স হিসাব করুন 🧮</button>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Offline Experimental App for Android/Browser</p>
+    </footer>
+
+    <script>
+        const catEmoji = document.getElementById('catEmoji');
+        const speechBubble = document.getElementById('speechBubble');
+        const userInput = document.getElementById('userInput');
+        const humanAgeInput = document.getElementById('humanAge');
+
+        // Text-to-Speech (Web Speech API for offline/browser support)
+        function speakText(text) {
+            showBubble(text);
+            
+            // Native Android Bridge integration test (if available)
+            if (window.AndroidBridge && typeof window.AndroidBridge.toast === 'function') {
+                window.AndroidBridge.toast("বিড়াল বলছে: " + text);
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop previous speech
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'bn-BD'; // Bengali language
+                utterance.pitch = 1.8; // High pitch for cat-like voice
+                utterance.rate = 1.1;  // Slightly fast
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function showBubble(text) {
+            speechBubble.innerText = text;
+            speechBubble.style.display = 'block';
+            setTimeout(() => {
+                speechBubble.style.display = 'none';
+            }, 4000);
+        }
+
+        // Repeat Game Action
+        function makeCatSpeak() {
+            let text = userInput.value.trim();
+            if (text === "") {
+                text = "ম্যাঁও ম্যাঁও! কিছু একটা লিখুন।";
+            }
+            speakText(text);
+            catEmoji.style.transform = "scale(1.2) rotate(5deg)";
+            setTimeout(() => {
+                catEmoji.style.transform = "scale(1) rotate(0deg)";
+            }, 200);
+        }
+
+        // Cat Age Calculator Logic
+        function calculateCatAge() {
+            let age = parseFloat(humanAgeInput.value);
+            if (isNaN(age) || age <= 0) {
+                speakText("দয়া করে সঠিক বয়স লিখুন!");
+                return;
+            }
+
+            let catYears = 0;
+            if (age === 1) {
+                catYears = 15;
+            } else if (age === 2) {
+                catYears = 24;
+            } else {
+                catYears = 24 + (age - 2) * 4;
+            }
+
+            let resultMsg = `আপনার বিড়ালের মানুষের বয়সের হিসেবে বয়স প্রায় ${catYears} বছর!`;
+            speakText(resultMsg);
+        }
+
+        // Touch interaction with cat
+        function petCat() {
+            const phrases = [
+                "ররর... খুব আরাম হচ্ছে!",
+                "ম্যাঁও! আমাকে খাবার দাও।",
+                "আমি তোমার সেরা বন্ধু!",
+                "আহা, মাথায় হাত বুলিয়ে দাও!"
+            ];
+            let randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            speakText(randomPhrase);
+        }
+    </script>
+</body>
+</html>
