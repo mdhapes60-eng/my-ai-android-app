@@ -1,1 +1,384 @@
-<!DOCTYPE html><html><body style="background:#0b0f19;color:#fff;font-family:sans-serif;padding:24px;text-align:center;"><h2>টভ</h2><p>Native App Ready!</p></body></html>
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>কথা বলা বিড়াল - Talking Cat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #74b9ff, #a29bfe);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        header p {
+            margin: 5px 0 0;
+            font-size: 14px;
+        }
+        #cat-stage {
+            position: relative;
+            width: 280px;
+            height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        /* CSS Art for Cute Talking Cat */
+        .cat {
+            position: relative;
+            width: 200px;
+            height: 220px;
+            background: #ff9f43;
+            border-radius: 100px 100px 80px 80px;
+            box-shadow: inset -10px -10px 0px rgba(0,0,0,0.1), 0 10px 20px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        .cat:active {
+            transform: scale(0.95);
+        }
+        .ear {
+            position: absolute;
+            top: -30px;
+            width: 60px;
+            height: 70px;
+            background: #ff9f43;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+        .ear.left { left: 15px; transform: rotate(-15deg); }
+        .ear.right { right: 15px; transform: rotate(15deg); }
+        
+        .ear-inner {
+            position: absolute;
+            top: 15px;
+            left: 10px;
+            width: 40px;
+            height: 45px;
+            background: #ff7675;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+        .eye {
+            position: absolute;
+            top: 70px;
+            width: 40px;
+            height: 45px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .eye.left { left: 35px; }
+        .eye.right { right: 35px; }
+
+        .pupil {
+            width: 20px;
+            height: 25px;
+            background: #2d3436;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.2s;
+        }
+        .pupil::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+        }
+        .nose {
+            position: absolute;
+            top: 115px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 12px;
+            background: #ff7675;
+            border-radius: 0 0 10px 10px;
+        }
+        .mouth {
+            position: absolute;
+            top: 130px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 15px;
+            border-bottom: 4px solid #2d3436;
+            border-radius: 0 0 20px 20px;
+            transition: all 0.1s;
+        }
+        .mouth.talking {
+            width: 20px;
+            height: 20px;
+            background: #2d3436;
+            border-radius: 50%;
+        }
+        .whisker {
+            position: absolute;
+            width: 50px;
+            height: 2px;
+            background: #2d3436;
+            top: 120px;
+        }
+        .whisker.l1 { left: -25px; transform: rotate(10deg); }
+        .whisker.l2 { left: -25px; top: 130px; transform: rotate(-5deg); }
+        .whisker.r1 { right: -25px; transform: rotate(-10deg); }
+        .whisker.r2 { right: -25px; top: 130px; transform: rotate(5deg); }
+
+        /* Speech Bubble */
+        #speech-bubble {
+            position: absolute;
+            top: -60px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #2d3436;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            max-width: 200px;
+            text-align: center;
+        }
+        #speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: white transparent;
+            display: block;
+            width: 0;
+        }
+
+        /* Controls Panel */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 350px;
+            z-index: 10;
+            margin-bottom: 10px;
+        }
+        .btn {
+            background: white;
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #ff9f43;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s, background 0.2s;
+        }
+        .btn:active {
+            transform: scale(0.92);
+        }
+        .btn span {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .btn.mic-btn {
+            background: #ff7675;
+            color: white;
+            grid-column: span 3;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <header>
+            <h1>মিউ মিউ (Talking Cat)</h1>
+            <p>বিড়ালের সাথে কথা বলুন ও গেম খেলুন!</p>
+        </header>
+
+        <div id="cat-stage">
+            <div id="speech-bubble">মিউ!</div>
+            <div class="cat" id="cat">
+                <div class="ear left"><div class="ear-inner"></div></div>
+                <div class="ear right"><div class="ear-inner"></div></div>
+                
+                <div class="eye left"><div class="pupil" id="l-pupil"></div></div>
+                <div class="eye right"><div class="pupil" id="r-pupil"></div></div>
+                
+                <div class="nose"></div>
+                <div class="mouth" id="cat-mouth"></div>
+                
+                <div class="whisker l1"></div>
+                <div class="whisker l2"></div>
+                <div class="whisker r1"></div>
+                <div class="whisker r2"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="feedCat()"><span>🐟</span>মাছ খাওয়ান</button>
+            <button class="btn" onclick="pokeCat()"><span>👆</span>খুঁচ দিন</button>
+            <button class="btn" onclick="sleepCat()"><span>💤</span>ঘুমান</button>
+            <button class="btn mic-btn" onclick="startListening()"><span>🎤</span>কথা বলুন (Voice Input)</button>
+        </div>
+    </div>
+
+    <script>
+        const cat = document.getElementById('cat');
+        const mouth = document.getElementById('cat-mouth');
+        const speechBubble = document.getElementById('speech-bubble');
+        
+        let isSleeping = false;
+
+        function showMessage(text) {
+            speechBubble.innerText = text;
+            speechBubble.style.opacity = '1';
+            setTimeout(() => {
+                speechBubble.style.opacity = '0';
+            }, 2500);
+        }
+
+        function speak(text) {
+            showMessage(text);
+            if (window.AndroidBridge && window.AndroidBridge.toast) {
+                window.AndroidBridge.toast(text);
+            }
+            
+            // Animate mouth
+            let count = 0;
+            let talkInterval = setInterval(() => {
+                mouth.classList.toggle('talking');
+                count++;
+                if(count > 6) {
+                    clearInterval(talkInterval);
+                    mouth.classList.remove('talking');
+                }
+            }, 150);
+
+            // Use Web Speech Synthesis if available
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'bn-BD';
+                utterance.pitch = 1.5; // High pitch like Tom
+                utterance.rate = 1.1;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Cat touch reactions
+        cat.addEventListener('click', (e) => {
+            if (isSleeping) {
+                isSleeping = false;
+                speak("ঘুম ভেঙে গেল! মিউ!");
+                return;
+            }
+            
+            const reactions = [
+                "মিউউউ! কাতুকুতু লাগছে!",
+                "আহা! গায়ে হাত দিচ্ছ কেন?",
+                "ঘ্যাঁও! আমি কিন্তু রেগে যাচ্ছি!",
+                "মিউ! আমাকে আদর করো।"
+            ];
+            const randomReaction = reactions[Math.floor(Math.random() * reactions.length)];
+            speak(randomReaction);
+        });
+
+        function feedCat() {
+            if (isSleeping) {
+                speak("সে এখন ঘুমাচ্ছে!");
+                return;
+            }
+            speak("ওয়াah! মাছটি খুব সুস্বাদু ছিল। ধন্যবাদ!");
+            cat.style.transform = "scale(1.1)";
+            setTimeout(() => { cat.style.transform = "scale(1)"; }, 300);
+        }
+
+        function pokeCat() {
+            if (isSleeping) {
+                speak("ঘুরঘুর... ডিস্টার্ব করো না।");
+                return;
+            }
+            speak("ইশ! ব্যথা পেয়েছি!");
+            cat.style.transform = "translateY(-20px)";
+            setTimeout(() => { cat.style.transform = "translateY(0)"; }, 200);
+        }
+
+        function sleepCat() {
+            isSleeping = true;
+            speak("ররর... ঘাস... ঘুমাচ্ছি...");
+            // Close eyes effect can be added here
+        }
+
+        // Native Android Bridge Voice Integration
+        function startListening() {
+            if (window.AndroidBridge && window.AndroidBridge.startVoiceInput) {
+                window.AndroidBridge.startVoiceInput("bn-BD");
+            } else {
+                // Fallback for browser testing using Web Speech API
+                if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    const recognition = new SpeechRecognition();
+                    recognition.lang = 'bn-BD';
+                    recognition.onstart = () => {
+                        showMessage("শুনছি...");
+                    };
+                    recognition.onresult = (event) => {
+                        const transcript = event.results[0][0].transcript;
+                        speak("আপনি বলেছেন: " + transcript);
+                    };
+                    recognition.onerror = () => {
+                        speak("বুঝতে পারিনি, আবার বলুন।");
+                    };
+                    recognition.start();
+                } else {
+                    speak("ভয়েস ইনপুট সমর্থিত নয়!");
+                }
+            }
+        }
+
+        // Global function called by Android Bridge when voice input is ready
+        window.onVoiceResult = function(spokenText) {
+            if (spokenText) {
+                speak("আপনি বললেন: " + spokenText);
+            }
+        };
+    </script>
+</body>
+</html>
