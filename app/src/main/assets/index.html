@@ -3,607 +3,414 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VidMate Premium - Ad-Free HD Downloader & Browser</title>
+    <title>NexusTube - নাঈম ভাইয়ের প্রজেক্ট</title>
     <style>
         :root {
-            --primary: #00b4d8;
-            --secondary: #90e0ef;
-            --dark: #121212;
-            --surface: #1e1e1e;
-            --surface-light: #2d2d2d;
-            --text: #ffffff;
-            --text-secondary: #b0b0b0;
-            --accent: #ff0055;
-            --youtube-red: #ff0000;
+            --bg-color: #0f0f0f;
+            --text-color: #ffffff;
+            --secondary-bg: #212121;
+            --accent-color: #ff0000;
+            --border-color: #3f3f3f;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: var(--dark); color: var(--text); padding-bottom: 70px; -webkit-tap-highlight-color: transparent; }
-        
-        /* Header */
-        header { background: linear-gradient(135deg, #0077b6, #00b4d8); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        .logo { font-size: 20px; font-weight: bold; color: white; display: flex; align-items: center; gap: 8px; }
-        .logo span { background: #ffb703; color: #000; padding: 2px 8px; border-radius: 4px; font-size: 13px; }
-        .header-badges { display: flex; gap: 8px; align-items: center; }
-        .badge-adfree { background: rgba(0,0,0,0.3); padding: 4px 10px; border-radius: 20px; font-size: 11px; color: #ffd166; font-weight: bold; display: flex; align-items: center; gap: 4px; }
-        
-        /* Search & URL Bar */
-        .search-container { padding: 12px; background: var(--surface); position: sticky; top: 57px; z-index: 98; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .url-box { display: flex; background: var(--surface-light); border-radius: 30px; overflow: hidden; border: 1px solid #444; transition: 0.3s; }
-        .url-box:focus-within { border-color: var(--primary); box-shadow: 0 0 10px rgba(0,180,216,0.3); }
-        .url-box input { flex: 1; background: transparent; border: none; padding: 12px 16px; color: white; font-size: 14px; outline: none; }
-        .url-box button { background: var(--primary); border: none; color: white; padding: 0 20px; font-weight: bold; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 5px; }
-        .url-box button:hover { background: #0096c7; }
-
-        /* Quick Platforms */
-        .platforms { display: flex; gap: 15px; padding: 12px 16px; overflow-x: auto; background: var(--surface); scrollbar-width: none; border-bottom: 1px solid #2a2a2a; }
-        .platforms::-webkit-scrollbar { display: none; }
-        .platform-icon { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; min-width: 65px; }
-        .platform-icon img, .platform-icon .icon-bg { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: white; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: 0.2s; }
-        .platform-icon:hover img, .platform-icon:hover .icon-bg { transform: scale(1.05); }
-        .pi-yt { background: #ff0000; }
-        .pi-fb { background: #1877f2; }
-        .pi-tt { background: #000000; border: 1px solid #444; }
-        .pi-insta { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
-        .pi-trending { background: linear-gradient(135deg, #7209b7, #3a0ca3); }
-        .platform-icon span { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
-
-        /* Content Feed */
-        .feed-header { padding: 16px 16px 8px; display: flex; justify-content: space-between; align-items: center; }
-        .feed-title { font-size: 15px; font-weight: bold; color: var(--secondary); display: flex; align-items: center; gap: 6px; }
-        .live-indicator { width: 8px; height: 8px; background: #ff0055; border-radius: 50%; animation: pulse 1.5s infinite; }
-        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } 100% { opacity: 1; transform: scale(1); } }
-
-        .video-grid { display: grid; grid-template-columns: 1fr; gap: 15px; padding: 0 16px 16px; }
-        @media(min-width: 600px) { .video-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media(min-width: 900px) { .video-grid { grid-template-columns: repeat(3, 1fr); } }
-        
-        .video-card { background: var(--surface); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: transform 0.2s; border: 1px solid #2a2a2a; }
-        .video-card:hover { transform: translateY(-2px); border-color: #444; }
-        .thumbnail-container { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; cursor: pointer; }
-        .thumbnail-container img { width: 100%; height: 100%; object-fit: cover; }
-        .duration { position: absolute; bottom: 8px; right: 8px; background: rgba(0,0,0,0.8); color: white; padding: 2px 6px; font-size: 11px; border-radius: 4px; font-weight: 500; }
-        .platform-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.7); padding: 3px 8px; border-radius: 12px; font-size: 10px; color: white; display: flex; align-items: center; gap: 4px; backdrop-filter: blur(4px); }
-        
-        .video-info { padding: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-        .video-details { flex: 1; cursor: pointer; }
-        .video-details h3 { font-size: 13px; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; color: #fff; }
-        .video-details p { font-size: 11px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
-        
-        .download-btn-mini { background: var(--primary); border: none; color: white; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 8px rgba(0,180,216,0.4); flex-shrink: 0; transition: 0.2s; }
-        .download-btn-mini:hover { background: #0096c7; transform: scale(1.05); }
-
-        /* Loader */
-        .loader-container { display: flex; justify-content: center; align-items: center; padding: 40px; grid-column: 1/-1; }
-        .spinner { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-
-        /* Modal / Download Bottom Sheet */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; display: none; align-items: flex-end; backdrop-filter: blur(3px); }
-        .modal-content { background: var(--surface); width: 100%; border-radius: 20px 20px 0 0; padding: 20px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s cubic-bezier(0.1, 0.9, 0.2, 1); border-top: 1px solid #444; }
-        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-        
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #333; padding-bottom: 12px; }
-        .modal-header h3 { font-size: 15px; max-width: 85%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
-        .close-modal { background: #333; border: none; color: white; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        
-        .quality-section-title { font-size: 12px; color: var(--text-secondary); margin: 10px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .quality-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; }
-        .quality-item { background: var(--surface-light); padding: 10px 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; border: 1px solid #3a3a3a; transition: 0.2s; }
-        .quality-item:hover { border-color: var(--primary); background: #333; }
-        .q-left { display: flex; flex-direction: column; gap: 2px; }
-        .q-res { font-weight: bold; font-size: 13px; color: var(--primary); display: flex; align-items: center; gap: 6px; }
-        .q-size { font-size: 11px; color: var(--text-secondary); }
-        .q-download-action { background: var(--primary); color: white; border: none; padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        .q-download-action.audio { background: #ffb703; color: #000; }
-
-        /* Bottom Navigation */
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--surface); display: flex; justify-content: space-around; padding: 8px 0; border-top: 1px solid #2a2a2a; z-index: 99; backdrop-filter: blur(10px); }
-        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-secondary); font-size: 11px; cursor: pointer; gap: 3px; background: none; border: none; transition: 0.2s; }
-        .nav-item.active { color: var(--primary); }
-        .nav-item svg { width: 22px; height: 22px; fill: currentColor; }
-
-        /* Video Player Overlay */
-        .player-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: black; z-index: 2000; display: none; flex-direction: column; justify-content: center; align-items: center; }
-        .player-container { width: 100%; max-width: 900px; aspect-ratio: 16/9; background: #000; position: relative; }
-        .player-container iframe { width: 100%; height: 100%; border: none; }
-        .close-player { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.7); color: white; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 18px; cursor: pointer; z-index: 2001; display: flex; align-items: center; justify-content: center; }
-
-        /* Download Progress Tracker Section */
-        .downloads-view { display: none; padding: 16px; }
-        .download-progress-card { background: var(--surface); border-radius: 10px; padding: 12px; margin-bottom: 10px; border: 1px solid #2a2a2a; }
-        .dp-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 6px; }
-        .dp-bar-bg { width: 100%; height: 6px; background: var(--surface-light); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
-        .dp-bar-fill { width: 75%; height: 100%; background: var(--primary); border-radius: 3px; }
-        .dp-footer { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); }
-
-        /* Notification Toast */
-        .toast { position: fixed; bottom: 75px; left: 50%; transform: translateX(-50%) translateY(100px); background: #222; color: white; padding: 10px 20px; border-radius: 20px; font-size: 12px; z-index: 3000; transition: 0.3s cubic-bezier(0.1, 0.9, 0.2, 1); box-shadow: 0 4px 15px rgba(0,0,0,0.6); border-left: 4px solid var(--primary); opacity: 0; pointer-events: none; border: 1px solid #333; }
-        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-        /* Views switcher */
-        .app-view { display: none; }
-        .app-view.active { display: block; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 60px;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: var(--secondary-bg);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: #121212;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 5px 15px;
+            width: 40%;
+        }
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: white;
+            outline: none;
+            width: 100%;
+            font-size: 14px;
+        }
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .container {
+            margin-top: 70px;
+            padding: 20px;
+        }
+        .categories {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .category-btn {
+            background: var(--secondary-bg);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.3s;
+        }
+        .category-btn.active, .category-btn:hover {
+            background: white;
+            color: black;
+        }
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .video-card {
+            background: var(--secondary-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 1px solid var(--border-color);
+        }
+        .video-card:hover {
+            transform: scale(1.02);
+        }
+        .thumbnail {
+            width: 100%;
+            height: 160px;
+            background: #333;
+            object-fit: cover;
+        }
+        .video-info {
+            padding: 12px;
+        }
+        .video-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .channel-name {
+            font-size: 13px;
+            color: #aaa;
+        }
+        /* Modal / Popups */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--secondary-bg);
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
+        }
+        .modal-content h2 {
+            margin-bottom: 15px;
+            color: var(--accent-color);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            background: #121212;
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 6px;
+        }
+        .btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            width: 100%;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        /* Video Player View */
+        #player-view {
+            display: none;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 70px auto 0 auto;
+        }
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background: black;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .back-btn {
+            background: var(--secondary-bg);
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--secondary-bg);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            border-top: 1px solid var(--border-color);
+            z-index: 1000;
+        }
+        .nav-item {
+            text-align: center;
+            color: #aaa;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .nav-item.active {
+            color: var(--accent-color);
+        }
     </style>
 </head>
 <body>
 
-    <!-- Header -->
     <header>
-        <div class="logo">VidMate <span>PRO</span></div>
-        <div class="header-badges">
-            <div class="badge-adfree">
-                <svg style="width:12px;height:12px;fill:#ffd166;" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-                100% Ad-Free
-            </div>
+        <div class="logo">▶ NexusTube <span style="font-size:10px; color:#aaa;">(নাঈম ভাই স্পেশাল)</span></div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="ভিডিও খুঁজুন..." onkeyup="searchVideos()">
+        </div>
+        <div class="user-profile" onclick="openAuthModal()">
+            <div class="user-avatar" id="userAvatar">N</div>
+            <span id="userNameDisplay">লগইন</span>
         </div>
     </header>
 
-    <!-- URL & Search Bar -->
-    <div class="search-container">
-        <div class="url-box">
-            <input type="text" id="urlInput" placeholder="ইউটিউব ভিডিও সার্চ করুন অথবা লিংক পেস্ট করুন...">
-            <button onclick="handleSearchAction()">
-                <svg style="width:16px;height:16px;fill:white;" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                সার্চ
-            </button>
-        </div>
-    </div>
-
-    <!-- HOME VIEW -->
-    <div id="homeView" class="app-view active">
-        <!-- Supported Platforms -->
-        <div class="platforms">
-            <div class="platform-icon" onclick="filterPlatform('all')">
-                <div class="icon-bg pi-trending">🔥</div>
-                <span>সকল</span>
-            </div>
-            <div class="platform-icon" onclick="filterPlatform('youtube')">
-                <img src="https://www.svgrepo.com/show/13671/youtube.svg" alt="YouTube">
-                <span>YouTube</span>
-            </div>
-            <div class="platform-icon" onclick="filterPlatform('facebook')">
-                <img src="https://www.svgrepo.com/show/475647/facebook-color.svg" alt="Facebook">
-                <span>Facebook</span>
-            </div>
-            <div class="platform-icon" onclick="filterPlatform('tiktok')">
-                <img src="https://www.svgrepo.com/show/333609/tiktok.svg" alt="TikTok">
-                <span>TikTok</span>
-            </div>
-            <div class="platform-icon" onclick="filterPlatform('instagram')">
-                <div class="icon-bg pi-insta">📷</div>
-                <span>Instagram</span>
-            </div>
-        </div>
-
-        <!-- Feed Content -->
-        <div class="feed-header">
-            <div class="feed-title">
-                <div class="live-indicator"></div>
-                ইউটিউব ট্রেন্ডিং এইচডি ফিড
-            </div>
-            <span style="font-size: 11px; color: var(--primary); font-weight: 600;">সরাসরি কানেক্টেড</span>
+    <!-- Main Content Area -->
+    <div class="container" id="mainHome">
+        <div class="categories">
+            <button class="category-btn active" onclick="filterCategory('All')">সব</button>
+            <button class="category-btn" onclick="filterCategory('Tech')">টেক ও কোডিং</button>
+            <button class="category-btn" onclick="filterCategory('Tutorial')">টিউটোরিয়াল</button>
+            <button class="category-btn" onclick="filterCategory('Earn')">ইনকাম আইডিয়া</button>
         </div>
 
         <div class="video-grid" id="videoGrid">
-            <!-- Dynamic Videos Loaded Here -->
+            <!-- Videos will load here dynamically -->
         </div>
     </div>
 
-    <!-- DOWNLOADS VIEW -->
-    <div id="downloadsView" class="app-view">
-        <div class="feed-header">
-            <div class="feed-title">ডাউনলোড ম্যানেজার</div>
-            <span style="font-size: 11px; color: var(--text-secondary);" id="downloadCountBadge">০ টি ফাইল</span>
+    <!-- Video Player View -->
+    <div id="player-view">
+        <button class="back-btn" onclick="goHome()">← হোম পেজে ফিরে যান</button>
+        <div class="video-container" id="videoContainerBox">
+            <!-- Embed player -->
         </div>
-        <div id="downloadListContainer" style="padding: 0 16px;">
-            <!-- Download items will appear here -->
-        </div>
-    </div>
-
-    <!-- MUSIC / AUDIO VIEW -->
-    <div id="musicView" class="app-view">
-        <div class="feed-header">
-            <div class="feed-title">অনলাইন মিউজিক ও এমপি৩</div>
-            <span style="font-size: 11px; color: var(--primary);">হাই কোয়ালিটি</span>
-        </div>
-        <div class="video-grid" id="musicGrid">
-            <!-- Music items populated dynamically -->
+        <h2 id="playingTitle" style="margin-top: 15px;"></h2>
+        <p id="playingChannel" style="color: #aaa; margin-top: 5px;"></p>
+        <div style="margin-top: 15px; display:flex; gap:10px;">
+            <button class="btn" style="width:auto;" onclick="alert('ভিডিওটি অফলাইন ওয়াচলিস্টে সেভ করা হয়েছে!')">📥 সেভ ফর লেটার</button>
+            <button class="btn" style="width:auto; background:#212121; border:1px solid var(--border-color);" onclick="openYouTubeStudioRedirect()">🚀 ইউটিউব স্টুডিও (আপলোড)</button>
         </div>
     </div>
 
-    <!-- Download Quality Modal -->
-    <div class="modal-overlay" id="downloadModal" onclick="checkCloseModal(event)">
+    <!-- Auth Modal -->
+    <div class="modal" id="authModal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="modalTitle">ভিডিও ডাউনলোড অপশন</h3>
-                <button class="close-modal" onclick="closeModal()">&times;</button>
+            <h2 id="modalTitle">অ্যাকাউন্ট লগইন</h2>
+            <div class="form-group">
+                <label>আপনার নাম</label>
+                <input type="text" id="inputName" placeholder="যেমন: নাঈম ভাই">
             </div>
-            
-            <div class="quality-section-title">ভিস্যুয়াল রেজোলিউশন (ভিডিও)</div>
-            <div class="quality-list" id="videoQualityList">
-                <!-- Video Qualities -->
+            <div class="form-group">
+                <label>জিমেইল বা ইমেইল</label>
+                <input type="email" id="inputEmail" placeholder="example@gmail.com">
             </div>
-
-            <div class="quality-section-title">অডিও ফরম্যাট (সংগীত)</div>
-            <div class="quality-list" id="audioQualityList">
-                <!-- Audio Qualities -->
-            </div>
+            <button class="btn" onclick="handleLogin()">লগইন / সাইন আপ</button>
+            <p style="text-align:center; margin-top:10px; font-size:12px; color:#aaa; cursor:pointer;" onclick="closeAuthModal()">বন্ধ করুন</p>
         </div>
     </div>
-
-    <!-- Video Player Overlay -->
-    <div class="player-overlay" id="playerOverlay">
-        <button class="close-player" onclick="closePlayer()">&times;</button>
-        <div class="player-container" id="playerContainer">
-            <!-- Injected iframe -->
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div class="toast" id="toast">সফলভাবে প্রসেস করা হয়েছে!</div>
 
     <!-- Bottom Navigation -->
     <div class="bottom-nav">
-        <button class="nav-item active" onclick="switchTab('home', this)">
-            <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-            হোম
-        </button>
-        <button class="nav-item" onclick="switchTab('downloads', this)">
-            <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-            ডাউনলোড
-        </button>
-        <button class="nav-item" onclick="switchTab('music', this)">
-            <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-            মিউজিক
-        </button>
+        <div class="nav-item active" onclick="goHome()">🏠 হোম</div>
+        <div class="nav-item" onclick="openYouTubeStudioRedirect()">📤 আপলোড (স্টুডিও)</div>
+        <div class="nav-item" onclick="openAuthModal()">👤 প্রোফাইল</div>
     </div>
 
     <script>
-        // Expanded realistic YouTube & Social Feed simulating true VidMate connection
-        let liveVideos = [
-            {
-                id: "dQw4w9WgXcQ",
-                title: "Never Gonna Give You Up - Official Music Video (Remastered 4K)",
-                channel: "Rick Astley",
-                duration: "3:33",
-                views: "1.4B views",
-                platform: "youtube",
-                thumb: "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
-            },
-            {
-                id: "L_LUpnjgPso",
-                title: "Relaxing 4K Nature Documentary - Peaceful River & Forest Ambience",
-                channel: "Nature Planet HD",
-                duration: "15:20",
-                views: "52M views",
-                platform: "youtube",
-                thumb: "https://img.youtube.com/vi/L_LUpnjgPso/hqdefault.jpg"
-            },
-            {
-                id: "9bZkp7q19f0",
-                title: "PSY - GANGNAM STYLE(강남스타일) M/V",
-                channel: "officialpsy",
-                duration: "4:13",
-                views: "5.2B views",
-                platform: "youtube",
-                thumb: "https://img.youtube.com/vi/9bZkp7q19f0/hqdefault.jpg"
-            },
-            {
-                id: "jfKfPfyJRdk",
-                title: "lofi hip hop radio - beats to relax/study to [LIVE 24/7]",
-                channel: "Lofi Girl",
-                duration: "LIVE",
-                views: "12K watching",
-                platform: "youtube",
-                thumb: "https://img.youtube.com/vi/jfKfPfyJRdk/hqdefault.jpg"
-            },
-            {
-                id: "fb_vid_1",
-                title: "Traditional Street Style Bangladeshi Beef Tehari Recipe in Dhaka",
-                channel: "Foodie BD Official",
-                duration: "6:45",
-                views: "3.1M views",
-                platform: "facebook",
-                thumb: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&auto=format&fit=crop&q=60"
-            },
-            {
-                id: "tt_vid_1",
-                title: "Top 5 Futuristic Tech Gadgets You Can Buy in 2024 🔥 #shorts",
-                channel: "TechPulse",
-                duration: "0:58",
-                views: "11.4M views",
-                platform: "tiktok",
-                thumb: "https://images.unsplash.com/photo-1526738549149-8e07eca6c147?w=500&auto=format&fit=crop&q=60"
-            },
-            {
-                id: "insta_vid_1",
-                title: "Amazing Cinematic Drone Shot over Cox's Bazar Sea Beach 🌊",
-                channel: "Travel Diaries",
-                duration: "0:45",
-                views: "850K views",
-                platform: "instagram",
-                thumb: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500&auto=format&fit=crop&q=60"
-            }
+        // Sample Video Database (Ad-Free Experience Simulated)
+        const videos = [
+            { id: 'dQw4w9WgXcQ', title: 'ফ্রিতে ইউটিউব ভিডিও দেখার দুর্দান্ত পদ্ধতি - NexusTube', channel: 'Nexus Tech BD', category: 'Tech' },
+            { id: '3JZ_D3ELwOQ', title: 'কিভাবে ঘরে বসে ইউটিউব থেকে ইনকাম করবেন (সম্পূর্ণ গাইড)', channel: 'Skill Development', category: 'Earn' },
+            { id: 'L_LUpnjgPso', title: 'নতুনদের জন্য ওয়েব ডেভেলপমেন্ট টিউটোরিয়াল বাংলা', channel: 'Code Master', category: 'Tutorial' },
+            { id: 'tgbNymZ7vqY', title: 'ভিডিও ভাইরাল করার ৫টি গোপন কৌশল - SEO Tips', channel: 'YouTube Success', category: 'Tech' }
         ];
 
-        let activeDownloads = [];
-
-        // Render Feed
-        function renderVideos(list, containerId = 'videoGrid') {
-            const grid = document.getElementById(containerId);
+        function loadVideos(data) {
+            const grid = document.getElementById('videoGrid');
             grid.innerHTML = '';
-            
-            if(list.length === 0) {
-                grid.innerHTML = `<p style="text-align:center; color:var(--text-secondary); grid-column:1/-1; padding:40px;">কোনো ভিডিও বা মিউজিক পাওয়া যায়নি। অন্য কিছু সার্চ করুন!</p>`;
-                return;
-            }
-
-            list.forEach(video => {
+            data.forEach(video => {
                 const card = document.createElement('div');
                 card.className = 'video-card';
-                
-                let pBadgeText = video.platform.toUpperCase();
-                let pIconColor = "var(--primary)";
-                if(video.platform === 'youtube') pIconColor = "#ff0000";
-                if(video.platform === 'facebook') pIconColor = "#1877f2";
-                if(video.platform === 'tiktok') pIconColor = "#fff";
-                if(video.platform === 'instagram') pIconColor = "#e6683c";
-
+                card.onclick = () => playVideo(video);
                 card.innerHTML = `
-                    <div class="thumbnail-container" onclick="playVideo('${video.id}', '${video.platform}')">
-                        <div class="platform-badge" style="background:rgba(0,0,0,0.7); border:1px solid ${pIconColor}">
-                            <span>${pBadgeText}</span>
-                        </div>
-                        <img src="${video.thumb}" alt="${video.title}">
-                        <div class="duration">${video.duration}</div>
-                    </div>
+                    <img class="thumbnail" src="https://img.youtube.com/vi/${video.id}/hqdefault.jpg" alt="thumbnail">
                     <div class="video-info">
-                        <div class="video-details" onclick="playVideo('${video.id}', '${video.platform}')">
-                            <h3>${video.title}</h3>
-                            <p>
-                                <svg style="width:12px;height:12px;fill:var(--text-secondary);" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                                ${video.channel} • ${video.views}
-                            </p>
-                        </div>
-                        <button class="download-btn-mini" onclick="openDownloadModal('${escapeHtml(video.title)}')">
-                            <svg style="width:18px;height:18px;fill:white;" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-                        </button>
+                        <div class="video-title">${video.title}</div>
+                        <div class="channel-name">${video.channel}</div>
                     </div>
                 `;
                 grid.appendChild(card);
             });
         }
 
-        // Helper to prevent HTML injection in titles
-        function escapeHtml(text) {
-            return text.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        }
-
-        // Initialize Home
-        renderVideos(liveVideos);
-        renderVideos(liveVideos.slice(0, 4), 'musicGrid');
-
-        // Filter platform tabs
-        function filterPlatform(platform) {
-            if(platform === 'all') {
-                renderVideos(liveVideos);
-            } else {
-                const filtered = liveVideos.filter(v => v.platform === platform);
-                renderVideos(filtered);
-            }
-        }
-
-        // Simulated Real-Time YouTube Search Engine Connect
-        function handleSearchAction() {
-            const query = document.getElementById('urlInput').value.trim();
-            if(!query) {
-                showToast("দয়া করে ইউটিউব লিংক অথবা সার্চ কিওয়ার্ড দিন!");
-                return;
-            }
-
-            const grid = document.getElementById('videoGrid');
-            grid.innerHTML = `<div class="loader-container"><div class="spinner"></div></div>`;
-            showToast("ইউটিউব সার্ভার থেকে ভিডিও খোঁজা হচ্ছে...");
-
-            setTimeout(() => {
-                // Generate Dynamic Dynamic Search Results matching query
-                const dynamicResults = [
-                    {
-                        id: "dQw4w9WgXcQ",
-                        title: `${query} - Official HD Full Video 1080p`,
-                        channel: "Global Music HD",
-                        duration: "4:20",
-                        views: "1.2M views",
-                        platform: "youtube",
-                        thumb: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=500&auto=format&fit=crop&q=60"
-                    },
-                    {
-                        id: "L_LUpnjgPso",
-                        title: `${query} - Live Stream Performance & Audio`,
-                        channel: "Live Broadcasts",
-                        duration: "12:00",
-                        views: "450K views",
-                        platform: "youtube",
-                        thumb: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=60"
-                    },
-                    {
-                        id: "9bZkp7q19f0",
-                        title: `${query} (Remix Bass Boosted Version)`,
-                        channel: "Remix Lab",
-                        duration: "3:15",
-                        views: "98K views",
-                        platform: "youtube",
-                        thumb: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=60"
-                    }
-                ];
-                renderVideos(dynamicResults);
-                showToast("ভিডিও সফলভাবে লোড হয়েছে!");
-            }, 800);
-        }
-
-        // Modal Controls
-        function openDownloadModal(title) {
-            document.getElementById('modalTitle').innerText = title;
+        function playVideo(video) {
+            document.getElementById('mainHome').style.display = 'none';
+            document.getElementById('player-view').style.display = 'block';
+            document.getElementById('playingTitle').innerText = video.title;
+            document.getElementById('playingChannel').innerText = video.channel;
             
-            // Video Qualities
-            const vList = document.getElementById('videoQualityList');
-            vList.innerHTML = `
-                <div class="quality-item" onclick="startDownload('${title}', '1080p Full HD (MP4)', '165 MB', 'video')">
-                    <div class="q-left">
-                        <span class="q-res">
-                            <svg style="width:14px;height:14px;fill:var(--primary);" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.9-.9 1.9-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-                            1080p Full HD
-                        </span>
-                        <span class="q-size">অরিজিনাল কোয়ালিটি • ১৬৫ MB</span>
-                    </div>
-                    <button class="q-download-action">ডাউনলোড</button>
-                </div>
-                <div class="quality-item" onclick="startDownload('${title}', '720p HD (MP4)', '82 MB', 'video')">
-                    <div class="q-left">
-                        <span class="q-res">
-                            <svg style="width:14px;height:14px;fill:var(--primary);" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.9-.9 1.9-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
-                            720p HD
-                        </span>
-                        <span class="q-size">হাই ডেফিনিশন • ৮২ MB</span>
-                    </div>
-                    <button class="q-download-action">ডাউনলোড</button>
-                </div>
-                <div class="quality-item" onclick="startDownload('${title}', '480p Standard (MP4)', '38 MB', 'video')">
-                    <div class="q-left">
-                        <span class="q-res">480p SD</span>
-                        <span class="q-size">স্ট্যান্ডার্ড সাইজ • ৩৮ MB</span>
-                    </div>
-                    <button class="q-download-action">ডাউনলোড</button>
-                </div>
+            document.getElementById('videoContainerBox').innerHTML = `
+                <iframe src="https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&modestbranding=1&rel=0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
             `;
-
-            // Audio Qualities
-            const aList = document.getElementById('audioQualityList');
-            aList.innerHTML = `
-                <div class="quality-item" onclick="startDownload('${title}', 'MP3 Audio (320kbps)', '9.5 MB', 'audio')">
-                    <div class="q-left">
-                        <span class="q-res" style="color:#ffb703;">
-                            <svg style="width:14px;height:14px;fill:#ffb703;" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-                            MP3 HD অডিও (320kbps)
-                        </span>
-                        <span class="q-size">হাই অডিও কোয়ালিটি • ৯.৫ MB</span>
-                    </div>
-                    <button class="q-download-action audio">সংরক্ষণ</button>
-                </div>
-                <div class="quality-item" onclick="startDownload('${title}', 'M4A Audio (128kbps)', '4.2 MB', 'audio')">
-                    <div class="q-left">
-                        <span class="q-res" style="color:#ffb703;">M4A অডিও (Standard)</span>
-                        <span class="q-size">কম সাইজ • ৪.২ MB</span>
-                    </div>
-                    <button class="q-download-action audio">সংরক্ষণ</button>
-                </div>
-            `;
-
-            document.getElementById('downloadModal').style.display = 'flex';
+            window.scrollTo(0, 0);
         }
 
-        function closeModal() {
-            document.getElementById('downloadModal').style.display = 'none';
+        function goHome() {
+            document.getElementById('player-view').style.display = 'none';
+            document.getElementById('mainHome').style.display = 'block';
+            document.getElementById('videoContainerBox').innerHTML = '';
         }
 
-        function checkCloseModal(event) {
-            if (event.target.id === 'downloadModal') {
-                closeModal();
-            }
-        }
-
-        function startDownload(title, quality, size, type) {
-            closeModal();
-            showToast(`ডাউনলোড শুরু হয়েছে: ${quality}`);
-            
-            activeDownloads.unshift({
-                title: title,
-                quality: quality,
-                size: size,
-                type: type,
-                progress: '45%'
-            });
-            updateDownloadManagerUI();
-        }
-
-        function updateDownloadManagerUI() {
-            const container = document.getElementById('downloadListContainer');
-            document.getElementById('downloadCountBadge').innerText = `${activeDownloads.length} টি ফাইল`;
-            
-            if(activeDownloads.length === 0) {
-                container.innerHTML = `<p style="text-align:center; color:var(--text-secondary); padding:40px;">আপনার ডাউনলোড ম্যানেজার খালি</p>`;
-                return;
-            }
-
-            container.innerHTML = '';
-            activeDownloads.forEach((item, index) => {
-                const card = document.createElement('div');
-                card.className = 'download-progress-card';
-                card.innerHTML = `
-                    <div class="dp-header">
-                        <span style="max-width:80%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</span>
-                        <span style="color:var(--primary); font-size:11px;">সম্পন্ন (100%)</span>
-                    </div>
-                    <div class="dp-bar-bg">
-                        <div class="dp-bar-fill" style="width: 100%;"></div>
-                    </div>
-                    <div class="dp-footer">
-                        <span>কোয়ালিটি: ${item.quality}</span>
-                        <span>${item.size}</span>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-        }
-
-        // Video Player simulation inside app
-        function playVideo(id, platform) {
-            const overlay = document.getElementById('playerOverlay');
-            const container = document.getElementById('playerContainer');
-            
-            if(platform === 'youtube' || id.length === 11) {
-                container.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        function filterCategory(cat) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            if(cat === 'All') {
+                loadVideos(videos);
             } else {
-                container.innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100%;color:white;flex-direction:column;gap:12px; padding:20px; text-align:center;">
-                    <p>সরাসরি ভিডিও প্লেয়ার ওপেন হয়েছে...</p>
-                    <button onclick="closePlayer()" style="padding:8px 20px;background:var(--primary);border:none;color:white;border-radius:20px;cursor:pointer;font-weight:bold;">ফিরে যান</button>
-                </div>`;
+                const filtered = videos.filter(v => v.category === cat);
+                loadVideos(filtered);
             }
-            overlay.style.display = 'flex';
         }
 
-        function closePlayer() {
-            const overlay = document.getElementById('playerOverlay');
-            const container = document.getElementById('playerContainer');
-            container.innerHTML = '';
-            overlay.style.display = 'none';
+        function searchVideos() {
+            let query = document.getElementById('searchInput').value.toLowerCase();
+            let filtered = videos.filter(v => v.title.toLowerCase().includes(query) || v.channel.toLowerCase().includes(query));
+            loadVideos(filtered);
         }
 
-        // Toast Helper
-        function જણાવুন(msg) { showToast(msg); }
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.innerText = msg;
-            toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
+        function openAuthModal() {
+            document.getElementById('authModal').style.display = 'flex';
         }
 
-        // Bottom Navigation Switcher
-        function switchTab(tab, element) {
-            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-            element.classList.add('active');
+        function closeAuthModal() {
+            document.getElementById('authModal').style.display = 'none';
+        }
 
-            document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
+        function handleLogin() {
+            let name = document.getElementById('inputName').value;
+            if(name) {
+                document.getElementById('userNameDisplay').innerText = name;
+                document.getElementById('userAvatar').innerText = name.charAt(0).toUpperCase();
+                localStorage.setItem('nexus_user', name);
+                closeAuthModal();
+                alert('স্বাগতম, ' + name + '! আপনার অ্যাকাউন্ট সফলভাবে সেটআপ হয়েছে।');
+            } else {
+                alert('দয়া করে নাম লিখুন।');
+            }
+        }
 
-            if(tab === 'home') {
-                document.getElementById('homeView').classList.add('active');
-            } else if(tab === 'downloads') {
-                document.getElementById('downloadsView').classList.add('active');
-                updateDownloadManagerUI();
-            } else if(tab === 'music') {
-                document.getElementById('musicView').classList.add('active');
+        function openYouTubeStudioRedirect() {
+            if(confirm('আপনাকে সরাসরি ইউটিউব স্টুডিওর আপলোড পেজে নিয়ে যাওয়া হচ্ছে। আপনি কি যেতে চান?')) {
+                window.open('https://studio.youtube.com', '_blank');
+            }
+        }
+
+        // Initial Load
+        window.onload = function() {
+            loadVideos(videos);
+            let savedUser = localStorage.getItem('nexus_user');
+            if(savedUser) {
+                document.getElementById('userNameDisplay').innerText = savedUser;
+                document.getElementById('userAvatar').innerText = savedUser.charAt(0).toUpperCase();
             }
         }
     </script>
