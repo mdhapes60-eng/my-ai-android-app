@@ -2,25 +2,22 @@
 <html lang="bn"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>DARK NEXUS AI v12.1</title>
+  <title>DARK NEXUS AI v13.0</title>
   <style>
     :root {
-      --bg: #05050a; --bg2: #1a0b1e; --card: #0e101c; --border: #24263b;
-      --primary: #e11d48; --violet: #7c3aed; --accent: #10b981; --text: #f8fafc; --muted: #94a3b8;
+      --bg: #0d0d0f; --bg2: #17171a; --card: #18181c; --border: #2b2b33;
+      --primary: #e11d48; --violet: #7c3aed; --accent: #10b981; --text: #f4f4f5; --muted: #a1a1aa;
     }
-    body[data-theme="green"] { --bg: #030906; --bg2: #062114; --card: #09150f; --border: #173626; --primary: #10b981; --violet: #059669; }
-    body[data-theme="blue"]  { --bg: #040812; --bg2: #0a1936; --card: #0b1224; --border: #1d2d4f; --primary: #3b82f6; --violet: #6366f1; }
-    body[data-theme="gold"]  { --bg: #0a0803; --bg2: #241a06; --card: #141007; --border: #382c12; --primary: #eab308; --violet: #d97706; }
+    body[data-theme="green"] { --bg: #050a07; --card: #0c1711; --border: #193626; --primary: #10b981; --violet: #059669; }
+    body[data-theme="blue"]  { --bg: #060a14; --card: #0e1526; --border: #1e2d4d; --primary: #3b82f6; --violet: #6366f1; }
+    body[data-theme="gold"]  { --bg: #0c0904; --card: #161108; --border: #362a11; --primary: #eab308; --violet: #d97706; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: radial-gradient(circle at top right, var(--bg2), var(--bg) 55%);
-      color: var(--text); display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
-    }
+    body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
 
     #splashScreen {
-      position: fixed; inset: 0; z-index: 300; background: #030208;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.5s ease;
+      position: fixed; inset: 0; z-index: 300; background: #050508;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.45s ease;
     }
     #splashCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
     .splash-overlay { position: relative; z-index: 2; text-align: center; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -31,93 +28,88 @@
     }
 
     #authScreen {
-      position: fixed; inset: 0; z-index: 200;
-      background: radial-gradient(circle at top right, var(--bg2), var(--bg) 60%);
+      position: fixed; inset: 0; z-index: 200; background: var(--bg);
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .auth-box {
       width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 10px 40px rgba(0,0,0,0.65);
+      border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 11px;
     }
 
-    #broadcastModal {
-      display: none; position: fixed; inset: 0; z-index: 250; background: rgba(0,0,0,0.82);
-      backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 20px;
+    #broadcastModal, .idea-modal {
+      display: none; position: fixed; inset: 0; z-index: 250; background: rgba(0,0,0,0.84);
+      backdrop-filter: blur(6px); align-items: center; justify-content: center; padding: 18px;
     }
-    #broadcastModal.open { display: flex; }
+    #broadcastModal.open, .idea-modal.open { display: flex; }
     .broadcast-card {
-      width: 100%; max-width: 380px; background: linear-gradient(145deg, #161028, #0d0e1a);
-      border: 2px solid var(--primary); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px; text-align: center;
+      width: 100%; max-width: 380px; background: var(--card); border: 2px solid var(--primary);
+      border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px; text-align: center;
     }
 
+    /* CHATGPT-STYLE CLEAN HEADER */
     header {
-      background: rgba(14,16,28,0.88); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg); border-bottom: 1px solid var(--border); padding: 10px 14px;
+      display: flex; justify-content: space-between; align-items: center;
     }
-    header h1 { font-size: 0.96rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px; color: #fff; font-weight: 800; }
-    .badge { font-size: 0.6rem; background: linear-gradient(135deg, var(--primary), var(--violet)); color: #fff; padding: 2px 7px; border-radius: 99px; }
-    .tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
-    .tab-btn {
-      flex: 1; min-width: 70px; padding: 9px 6px; background: none; border: none;
-      color: var(--muted); font-size: 0.74rem; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
-    }
-    .tab-btn.active { color: #fff; border-bottom-color: var(--primary); background: rgba(255,255,255,0.04); }
+    header h1 { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 6px; color: #fff; }
+    .badge { font-size: 0.62rem; background: var(--primary); color: #fff; padding: 2px 7px; border-radius: 99px; }
+
     main { flex: 1; overflow-y: auto; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
     .panel { display: none; flex-direction: column; gap: 8px; height: 100%; }
     .panel.active { display: flex; }
 
-    .top-controls {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
-      background: var(--card); border: 1px solid var(--border); padding: 6px 10px; border-radius: 10px; font-size: 0.74rem;
-    }
-    .chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+    .chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
     .msg-wrap { display: flex; flex-direction: column; max-width: 92%; gap: 5px; }
     .msg-wrap.user { align-self: flex-end; align-items: flex-end; }
-    .msg-wrap.ai { align-self: flex-start; align-items: flex-start; }
-    .msg { padding: 10px 14px; border-radius: 14px; font-size: 0.88rem; line-height: 1.55; word-wrap: break-word; width: 100%; }
-    .msg.user { background: linear-gradient(135deg, var(--primary), var(--violet)); color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
-    .msg.ai { background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-    .msg.ai img.gen-img { width: 100%; max-width: 280px; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); }
-    .msg.ai h4 { color: var(--primary); margin: 6px 0 3px; font-size: 0.94rem; }
-    .msg.ai code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 0.82rem; color: #a78bfa; }
-    .msg.ai pre { background: #070810; padding: 8px; border-radius: 8px; overflow-x: auto; font-size: 0.76rem; margin: 6px 0; border: 1px solid var(--border); }
-    details.code-card { background: #070810; border: 1px solid var(--violet); border-radius: 10px; padding: 8px; margin: 6px 0; }
-    details.code-card summary { cursor: pointer; font-weight: 600; color: #a78bfa; font-size: 0.8rem; }
-    .msg-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
-    .mini-btn { background: #141625; border: 1px solid var(--border); color: var(--muted); padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; cursor: pointer; }
-    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .chip-btn { background: #17192d; border: 1px solid var(--violet); color: #e2e8f0; padding: 6px 10px; border-radius: 99px; font-size: 0.74rem; cursor: pointer; }
+    .msg-wrap.ai { align-self: flex-start; align-items: flex-start; width: 100%; max-width: 100%; }
+    .msg { padding: 11px 15px; border-radius: 18px; font-size: 0.9rem; line-height: 1.55; word-wrap: break-word; }
+    .msg.user { background: #27272f; color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+    .msg.ai { background: transparent; padding: 6px 4px; width: 100%; }
+    .msg.ai img.gen-img { width: 100%; max-width: 280px; border-radius: 12px; margin-top: 8px; border: 1px solid var(--border); }
+    .msg.ai h4 { color: var(--primary); margin: 6px 0 3px; font-size: 0.95rem; }
+    .msg.ai code { background: #27272f; padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 0.82rem; color: #a78bfa; }
+    .msg.ai pre { background: #070709; padding: 10px; border-radius: 10px; overflow-x: auto; font-size: 0.78rem; margin: 6px 0; border: 1px solid var(--border); }
+    details.code-card { background: #070709; border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin: 6px 0; }
+    details.code-card summary { cursor: pointer; font-weight: 600; color: #a78bfa; font-size: 0.82rem; }
+    .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .mini-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 4px 8px; border-radius: 6px; font-size: 0.72rem; cursor: pointer; }
+
+    /* CHATGPT WELCOME HERO */
+    .welcome-hero { margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px 10px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .chip-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 14px; border-radius: 99px; font-size: 0.78rem; cursor: pointer; }
 
     .attach-bar {
-      display: none; flex-wrap: wrap; gap: 6px; background: #17192b;
-      border: 1px solid var(--primary); border-radius: 10px; padding: 6px 10px; font-size: 0.75rem; align-items: center;
+      display: none; flex-wrap: wrap; gap: 6px; background: var(--card);
+      border: 1px solid var(--primary); border-radius: 12px; padding: 6px 10px; font-size: 0.75rem; align-items: center;
     }
     .attach-chip { display: flex; align-items: center; gap: 6px; background: #090b14; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); }
     .attach-chip img { width: 24px; height: 24px; border-radius: 4px; object-fit: cover; }
 
     .plus-menu {
       display: none; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px;
     }
     .plus-menu.open { display: grid; }
-    .plus-item { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 0.75rem; color: var(--text); cursor: pointer; }
+    .plus-item { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 0.76rem; color: var(--text); cursor: pointer; }
 
+    /* CHATGPT PILL INPUT BAR */
     .input-row {
-      display: flex; gap: 6px; background: var(--card); padding: 8px; border-radius: 14px;
-      border: 1px solid var(--border); align-items: flex-end; box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+      display: flex; gap: 6px; background: var(--card); padding: 7px 10px; border-radius: 24px;
+      border: 1px solid var(--border); align-items: flex-end;
     }
+    .input-row textarea { background: transparent; border: none; padding: 8px 4px; min-height: 36px; max-height: 110px; }
     textarea, input[type="text"], input[type="email"], input[type="password"], select {
-      width: 100%; background: #090b14; color: var(--text); border: 1px solid var(--border);
+      width: 100%; background: #09090b; color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 8px 10px; font-size: 0.86rem; outline: none;
     }
-    textarea { resize: none; min-height: 38px; max-height: 110px; }
     button.btn, a.btn {
-      background: linear-gradient(135deg, var(--primary), var(--violet)); color: #fff; border: none; border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--violet)); color: #fff; border: none; border-radius: 10px;
       text-decoration: none; padding: 8px 12px; font-weight: 600; cursor: pointer; font-size: 0.78rem; display: inline-block; text-align: center;
     }
     button.btn.green, a.btn.green { background: var(--accent); color: #042f2e; }
     button.btn.violet { background: var(--violet); color: #fff; }
-    button.btn.sec { background: #181b2e; color: var(--text); border: 1px solid var(--border); }
+    button.btn.sec { background: #232329; color: var(--text); border: 1px solid var(--border); }
     button.btn.mic-active { background: #ef4444; animation: pulse 1s infinite; }
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.55; } 100% { opacity: 1; } }
 
@@ -127,40 +119,48 @@
     label { font-size: 0.76rem; color: var(--muted); display: block; margin-bottom: 3px; }
     .hint { font-size: 0.74rem; color: var(--muted); line-height: 1.5; }
     .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .chk-item { display: flex; align-items: center; gap: 8px; background: #090b14; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.75rem; cursor: pointer; }
-    .status-box { background: #090b14; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.8rem; line-height: 1.5; }
-    .proj-item { background: #090b14; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .icon-preview { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); object-fit: cover; background: #090b14; }
+    .chk-item { display: flex; align-items: center; gap: 8px; background: #09090b; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.75rem; cursor: pointer; }
+    .status-box { background: #09090b; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 0.8rem; line-height: 1.5; }
+    .proj-item { background: #09090b; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .icon-preview { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); object-fit: cover; background: #09090b; }
 
+    /* CHATGPT SIDEBAR DRAWER */
     .drawer-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 90; }
     .drawer-bg.open { display: block; }
     .drawer {
-      position: fixed; top: 0; bottom: 0; left: -280px; width: 270px; background: var(--card);
-      border-right: 1px solid var(--border); z-index: 95; padding: 14px; display: flex; flex-direction: column; gap: 10px; transition: left 0.25s ease;
+      position: fixed; top: 0; bottom: 0; left: -285px; width: 275px; background: var(--card);
+      border-right: 1px solid var(--border); z-index: 95; padding: 14px; display: flex; flex-direction: column; gap: 8px; transition: left 0.25s ease;
     }
     .drawer.open { left: 0; }
-    .thread-item {
-      padding: 8px 10px; border-radius: 8px; background: #090b14; border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; cursor: pointer;
+    .nav-item {
+      padding: 9px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid transparent;
+      font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--text);
     }
-    .thread-item.active { border-color: var(--primary); background: rgba(255,255,255,0.06); }
-    .full-modal, .idea-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; flex-direction: column; }
-    .full-modal.open, .idea-modal.open { display: flex; }
+    .nav-item.active { border-color: var(--primary); background: rgba(225,29,72,0.1); }
+    .thread-item {
+      padding: 7px 9px; border-radius: 8px; background: #09090b; border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; cursor: pointer;
+    }
+    .thread-item.active { border-color: var(--primary); }
+    .full-modal { display: none; position: fixed; inset: 0; background: #000; z-index: 100; flex-direction: column; }
+    .full-modal.open { display: flex; }
     .full-modal-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--border); }
     .full-modal iframe { flex: 1; width: 100%; border: none; background: #fff; }
   </style>
 </head>
 <body>
+  <!-- 3D SPLASH -->
   <div id="splashScreen" style="opacity: 0; display: none;">
-    <canvas id="splashCanvas" width="384" height="744"></canvas>
+    <canvas id="splashCanvas" width="384" height="769"></canvas>
     <div class="splash-overlay">
       <div class="splash-title">DARK NEXUS AI</div>
       <div style="color:#fbcfe8;font-size:0.95rem;font-weight:700;">✨ CREATED BY নাঈম ভাই ✨</div>
-      <p class="hint" style="max-width:280px;">মাল্টি-এআই স্টুডিও • ছবি ও গেম বিল্ডার • অটো-APK</p>
-      <button class="btn green" style="margin-top:10px;padding:10px 22px;" onclick="enterAppWithVoice()">🚀 প্রবেশ করুন (ভয়েস গাইড সহ)</button>
+      <p class="hint" style="max-width:280px;">ChatGPT-স্টাইল চ্যাট • ফটো/ভিডিও স্টুডিও • অটো-APK</p>
+      <button class="btn green" style="margin-top:10px;padding:10px 22px;" onclick="enterAppWithVoice()">🚀 প্রবেশ করুন (ভয়েস গাইড)</button>
     </div>
   </div>
 
+  <!-- BROADCAST POPUP -->
   <div id="broadcastModal">
     <div class="broadcast-card">
       <div style="font-size:2.2rem;">📢</div>
@@ -173,11 +173,12 @@
     </div>
   </div>
 
+  <!-- AUTH -->
   <div id="authScreen" style="display: none;">
     <div class="auth-box">
       <h2 style="text-align:center;">⚡ DARK NEXUS AI</h2>
-      <p class="hint" style="text-align:center;">মাল্টি-এআই পাওয়ার: Groq (১,০০০ ফ্রি মেসেজ/দিন), Gemini ও OpenRouter!</p>
-      <button class="btn violet" onclick="speakWelcomeGuide()">🔊 কীভাবে ব্যবহার করবেন? (ভয়েস গাইড শুনুন)</button>
+      <p class="hint" style="text-align:center;">Groq, Gemini ও OpenRouter-এর সমন্বিত মাল্টি-এআই স্টুডিও!</p>
+      <button class="btn violet" onclick="speakWelcomeGuide()">🔊 কীভাবে ব্যবহার করবেন? (ভয়েস গাইড)</button>
       <div class="row" style="justify-content:center;">
         <button id="tabLoginBtn" class="btn" onclick="setAuthMode('login')">লগইন</button>
         <button id="tabSignupBtn" class="btn sec" onclick="setAuthMode('signup')">নতুন অ্যাকাউন্ট</button>
@@ -190,13 +191,26 @@
     </div>
   </div>
 
+  <!-- CHATGPT-STYLE SIDEBAR DRAWER -->
   <div id="drawerBg" class="drawer-bg" onclick="toggleDrawer()"></div>
   <aside id="historyDrawer" class="drawer">
-    <div class="row" style="justify-content:space-between;"><b>💬 চ্যাট হিস্ট্রি</b><button class="btn sec" style="padding:4px 8px;" onclick="toggleDrawer()">✖</button></div>
-    <button class="btn green" onclick="createNewThread()">➕ নতুন চ্যাট শুরু</button>
-    <div id="threadList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"><div class="thread-item active"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">নতুন আলোচনা</span><button class="mini-btn" onclick="deleteThread(1796631830041, event)">🗑️</button></div><div class="thread-item"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">হাই</span><button class="mini-btn" onclick="deleteThread(1796568125724, event)">🗑️</button></div></div>
+    <div class="row" style="justify-content:space-between;"><b>⚡ DARK NEXUS</b><button class="btn sec" style="padding:4px 8px;" onclick="toggleDrawer()">✖</button></div>
+    <button class="btn green" onclick="createNewThread()">➕ নতুন চ্যাট</button>
+
+    <div style="display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--border);padding-bottom:8px;">
+      <div class="nav-item active" onclick="navTo('chat')">💬 চ্যাট হোম</div>
+      <div class="nav-item" onclick="navTo('builder')">🌐 ওয়েব ও গেম বিল্ডার</div>
+      <div class="nav-item" onclick="navTo('projects')">📁 সেভ করা প্রজেক্ট</div>
+      <div class="nav-item" onclick="navTo('apk')">📦 APK ও অ্যাডমিন</div>
+      <div class="nav-item" onclick="navTo('godot')">🎮 Godot 4 গেম</div>
+      <div class="nav-item" onclick="navTo('feedback')">📝 মতামত পাঠান</div>
+      <div class="nav-item" onclick="navTo('settings')">⚙️ সেটিংস</div>
+    </div>
+
+    <label style="margin-top:2px;">পুরোনো চ্যাট:</label>
+    <div id="threadList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;"><div class="thread-item active"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">হাই</span><button class="mini-btn" onclick="deleteThread(1796631830041, event)">🗑️</button></div><div class="thread-item"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">হাই</span><button class="mini-btn" onclick="deleteThread(1796568125724, event)">🗑️</button></div></div>
     <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
-      <div id="userBadge" class="hint" style="text-align:center;">👑 <b>নাঈম ভাই (Admin)</b><br><span style="color:#10b981">অ্যাডমিন আনলকড</span></div>
+      <div id="userBadge" class="hint" style="text-align:center;">👑 <b>নাঈম ভাই (Admin)</b></div>
       <button class="btn sec" onclick="logoutUser()">🚪 লগআউট</button>
     </div>
   </aside>
@@ -206,84 +220,79 @@
     <iframe id="fullPreviewFrame" title="Fullscreen App"></iframe>
   </div>
 
-  <div id="aboutModal" class="idea-modal" style="padding:16px;justify-content:center;">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;"><b>🪪 নির্মাতা ও মালিক পরিচিতি</b><button class="btn sec" onclick="document.getElementById('aboutModal').classList.remove('open')">✖</button></div>
-      <div class="status-box">
-        <b>⚡ DARK NEXUS AI (v12.1)</b><br><br>
-        👤 <b>নির্মাতা:</b> নাঈম ভাই (Nayem Vai)<br>
-        📍 <b>ঠিকানা:</b> পাথরঘাটা, বরগুনা, বরিশাল<br>
+  <!-- ABOUT MODAL -->
+  <div id="aboutModal" class="idea-modal">
+    <div class="card" style="width:100%;max-width:360px;">
+      <div class="row" style="justify-content:space-between;"><b>🪪 নির্মাতা পরিচিতি</b><button class="btn sec" onclick="document.getElementById('aboutModal').classList.remove('open')">✖</button></div>
+      <div class="status-box"><b>⚡ DARK NEXUS AI (v13.0)</b><br><br>👤 <b>নির্মাতা:</b> নাঈম ভাই<br>📍 <b>ঠিকানা:</b> পাথরঘাটা, বরগুনা, বরিশাল</div>
+      <a class="btn" href="https://www.tiktok.com/@nayemvai142" target="_blank">🎵 TikTok (@nayemvai142)</a>
+    </div>
+  </div>
+
+  <!-- PHOTO EDITOR MODAL -->
+  <div id="photoModal" class="idea-modal">
+    <div class="card" style="width:100%;max-width:380px;">
+      <div class="row" style="justify-content:space-between;"><b>🎨 ফটো এডিটর স্টুডিও</b><button class="btn sec" onclick="document.getElementById('photoModal').classList.remove('open')">✖</button></div>
+      <input type="file" accept="image/*" onchange="loadPhotoEditor(event)" style="font-size:0.78rem;">
+      <canvas id="photoCanvas" style="max-width:100%;max-height:220px;margin:auto;border-radius:8px;border:1px solid var(--border);"></canvas>
+      <div class="row">
+        <button class="btn sec" onclick="applyPhotoFilter('none')">স্বাভাবিক</button>
+        <button class="btn sec" onclick="applyPhotoFilter('grayscale(100%)')">সাদাকালো</button>
+        <button class="btn sec" onclick="applyPhotoFilter('sepia(100%)')">ভিন্টেজ</button>
+        <button class="btn sec" onclick="applyPhotoFilter('brightness(1.3) contrast(1.2)')">উজ্জ্বল</button>
       </div>
-      <a class="btn" href="https://www.tiktok.com/@nayemvai142" target="_blank">🎵 TikTok-এ ফলো করুন (@nayemvai142)</a>
+      <input id="photoTextInput" type="text" placeholder="ছবির ওপর কিছু লিখুন...">
+      <div class="row"><button class="btn" onclick="drawPhotoText()">✍️ লেখা</button><button class="btn green" onclick="downloadEditedPhoto()">⬇️ ডাউনলোড</button></div>
+    </div>
+  </div>
+
+  <!-- VIDEO STUDIO MODAL -->
+  <div id="videoModal" class="idea-modal">
+    <div class="card" style="width:100%;max-width:380px;">
+      <div class="row" style="justify-content:space-between;"><b>🎬 মিনি ভিডিও স্টুডিও</b><button class="btn sec" onclick="document.getElementById('videoModal').classList.remove('open')">✖</button></div>
+      <input type="file" accept="video/*" onchange="loadVideoStudio(event)" style="font-size:0.78rem;">
+      <video id="videoPlayer" controls="" style="width:100%;max-height:200px;border-radius:8px;background:#000;"></video>
+      <div class="row">
+        <button class="btn sec" onclick="document.getElementById('videoPlayer').playbackRate=0.5">0.5x</button>
+        <button class="btn sec" onclick="document.getElementById('videoPlayer').playbackRate=1">1x</button>
+        <button class="btn sec" onclick="document.getElementById('videoPlayer').playbackRate=2">2x</button>
+        <button class="btn sec" onclick="document.getElementById('videoPlayer').muted=!document.getElementById('videoPlayer').muted">🔇 মিউট</button>
+      </div>
     </div>
   </div>
 
   <!-- IMAGE GENERATOR MODAL -->
-  <div id="imgGenModal" class="idea-modal" style="padding:16px;justify-content:center;">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;"><b>🎨 ফ্রি AI ছবি তৈরি করুন</b><button class="btn sec" onclick="document.getElementById('imgGenModal').classList.remove('open')">✖</button></div>
-      <textarea id="imgGenPrompt" rows="2" placeholder="কী ধরনের ছবি বানাতে চান লিখুন (যেমন: একটি সুন্দর সাইবারপাঙ্ক শহর / একটি লাল বাঘ)..."></textarea>
-      <button class="btn green" onclick="generateAiImage()">✨ ছবি তৈরি করুন</button>
-    </div>
-  </div>
-
-  <div id="ideaModal" class="idea-modal" style="padding:16px;justify-content:center;">
-    <div class="card">
-      <div class="row" style="justify-content:space-between;"><b>✨ রেডিমেড আইডিয়া লাইব্রেরি</b><button class="btn sec" onclick="document.getElementById('ideaModal').classList.remove('open')">✖</button></div>
-      <button class="btn sec" onclick="pickIdea('আমার জন্য একটি বাংলা ব্যক্তিগত আয়-ব্যয় হিসাব রাখার ওয়েব-অ্যাপ বানিয়ে দাও।')">💰 আয়-ব্যয় হিসাব অ্যাপ</button>
-      <button class="btn sec" onclick="pickIdea('আমার জন্য একটি সুন্দর ২ডি টপ-ডাউন Bus Terminal Manager Simulator গেম বানিয়ে দাও।')">🚌 বাস টার্মিনাল সিমুলেটর</button>
-      <button class="btn sec" onclick="pickIdea('ইংরেজি শেখার জন্য একটি মজার কুইজ ও শব্দভান্ডার অ্যাপ বানিয়ে দাও।')">📚 ইংরেজি শেখার কুইজ</button>
-      <button class="btn sec" onclick="pickIdea('বাংলায় ডিজিটাল তসবিহ ও প্রতিদিনের দোয়ার একটি সুন্দর অ্যাপ বানিয়ে দাও।')">🕌 ডিজিটাল তসবিহ অ্যাপ</button>
-      <button class="btn sec" onclick="pickIdea('চোর-পুলিশ নিয়ে একটি ২ডি টপ-ডাউন ওপেন-ওয়ার্ল্ড সিটি গেম বানিয়ে দাও।')">🚓 চোর-পুলিশ ২ডি গেম</button>
+  <div id="imgGenModal" class="idea-modal">
+    <div class="card" style="width:100%;max-width:360px;">
+      <div class="row" style="justify-content:space-between;"><b>🎨 ফ্রি AI ছবি তৈরি</b><button class="btn sec" onclick="document.getElementById('imgGenModal').classList.remove('open')">✖</button></div>
+      <textarea id="imgGenPrompt" rows="2" placeholder="কী ধরনের ছবি বানাতে চান লিখুন..."></textarea>
+      <button class="btn green" onclick="generateAiImage()">✨ তৈরি করুন</button>
     </div>
   </div>
 
   <header>
-    <div class="row" style="gap:6px;">
-      <button class="btn sec" style="padding:6px 10px;" onclick="toggleDrawer()">☰</button>
-      <h1>⚡ DARK NEXUS <span class="badge">v12.1</span></h1>
+    <div class="row" style="gap:8px;">
+      <button class="btn sec" style="padding:6px 10px;border-radius:10px;" onclick="toggleDrawer()">☰</button>
+      <h1 onclick="navTo('chat')">DARK NEXUS <span class="badge">v13.0</span></h1>
     </div>
     <div class="row" style="gap:6px;">
+      <button class="btn sec" style="padding:6px 9px;" onclick="createNewThread()" title="নতুন চ্যাট">📝</button>
       <button class="btn sec" style="padding:6px 9px;" onclick="document.getElementById('aboutModal').classList.add('open')">ℹ️</button>
-      <button class="btn sec" style="padding:6px 9px;" onclick="switchTab('settings')">⚙️</button>
     </div>
   </header>
 
-  <div class="tabs">
-    <button class="tab-btn" data-tab="chat" onclick="switchTab('chat')">💬 চ্যাট হাব</button>
-    <button class="tab-btn" data-tab="builder" onclick="switchTab('builder')">🌐 বিল্ডার</button>
-    <button class="tab-btn" data-tab="projects" onclick="switchTab('projects')">📁 প্রজেক্ট</button>
-    <button class="tab-btn active" data-tab="apk" onclick="switchTab('apk')">📦 APK</button>
-    <button class="tab-btn" data-tab="godot" onclick="switchTab('godot')">🎮 Godot 4</button>
-    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ সেটিংস</button>
-  </div>
-
   <main>
+    <!-- 1. CLEAN CHATGPT HOME -->
     <section id="tab-chat" class="panel">
-      <div class="top-controls">
-        <select id="personaSelect" style="width:auto;padding:4px 6px;font-size:0.74rem;">
-          <option value="general">⚡ সাধারণ AI</option>
-          <option value="gamedev">🎮 গেম ডেভেলপার</option>
-          <option value="appdev">📱 অ্যাপ ডিজাইনার</option>
-          <option value="mentor">👨‍🏫 পরামর্শদাতা</option>
-        </select>
-        <select id="voiceGenderSelect" style="width:auto;padding:4px 6px;font-size:0.74rem;">
-          <option value="female">👩 মেয়ে কণ্ঠ</option>
-          <option value="male">👨 ছেলে কণ্ঠ</option>
-        </select>
-        <label style="display:flex;align-items:center;gap:4px;margin:0;color:var(--text);cursor:pointer;"><input type="checkbox" id="liveSearchChk"> 🌐 সার্চ</label>
-        <label style="display:flex;align-items:center;gap:4px;margin:0;color:var(--text);cursor:pointer;"><input type="checkbox" id="autoSpeakChk" checked=""> 🔊</label>
-        <button class="mini-btn" onclick="stopSpeaking()">🔇</button>
-      </div>
-
-      <div id="chatBox" class="chat-box"><div class="msg-wrap ai"><div class="msg ai">⚡ <b>DARK NEXUS AI v12.1</b>-তে স্বাগতম! (নির্মাতা: <b>নাঈম ভাই (Nayem Vai)</b>)<br>সব ফিচার, মেয়ে/ছেলেদের কণ্ঠ ও ছবি তৈরি এখন প্রস্তুত!</div><div class="quick-chips"><button class="chip-btn">🎨 AI ছবি তৈরি</button><button class="chip-btn">🚌 বাস টার্মিনাল গেম</button><button class="chip-btn">✨ রেডিমেড আইডিয়া</button></div></div></div>
+      <div id="chatBox" class="chat-box"><div class="msg-wrap user"><div class="msg user">হাই</div></div><div class="msg-wrap ai"><div class="msg ai">হ্যালো! কীভাবে সাহায্য করতে পারি? 🙂</div><div class="msg-actions"><button class="mini-btn">📋 কপি</button><button class="mini-btn">🔊 শুনুন</button><button class="mini-btn">🔄 আবার</button></div></div><div class="msg-wrap user"><div class="msg user">কি করতে পারো</div></div><div class="msg-wrap ai"><div class="msg ai">হ্যালো! আমি <b>DARK NEXUS AI</b>—একটি বন্ধুত্বপূর্ণ, সবকিছু জানে এমন সব‑ই‑একসাথে সহকারী। আপনার প্রয়োজন যাই হোক, আমি সাহায্য করার চেষ্টা করব।  <br>নিচে আমার প্রধান ক্ষমতাগুলো দেওয়া হলো:<br><br>| বিভাগ | কী করতে পারি |<br>|------|---------------|<br>| <b>তথ্য ও জ্ঞান</b> | যেকোনো বিষয় নিয়ে প্রশ্নের উত্তর, সংক্ষিপ্তসার, ব্যাখ্যা, ইতিহাস, বিজ্ঞান, সংস্কৃতি ইত্যাদি। |<br>| <b>লেখালেখি</b> | প্রবন্ধ, রচনা, কবিতা, চিঠি, ইমেইল, রেজিউমে, সিভি, বিজ্ঞাপন কপিরাইট, স্ক্রিপ্ট, সামাজিক মাধ্যমের পোস্ট ইত্যাদি লিখে দিতে পারি। |<br>| <b>প্রোগ্রামিং</b> | কোড উদাহরণ, অ্যালগরিদম, বাগ ফিক্স, সম্পূর্ণ একক‑ফাইল <b>HTML5</b> (CSS, JavaScript সহ) তৈরি করা—যেমন ছোট ওয়েব‑অ্যাপ, গেম, ক্যালকুলেটর ইত্যাদি। আমি কোডটি <details class="code-card"><summary>💻 তৈরি করা অ্যাপ/গেমের কোড (ট্যাপ করে দেখুন)</summary><pre>...</pre></details> ট্যাগের মধ্যে র‍্যাপ করে দেব। |<br>| <b>ডেটা বিশ্লেষণ</b> | সরল টেবিল, গ্রাফ, CSV/JSON পার্সিং, গাণিতিক হিসাব, স্ট্যাটিস্টিক্যাল বিশ্লেষণ। |<br>| <b>ডিজাইন</b> | লোগো, পোস্টার, সোশ্যাল মিডিয়া গ্রাফিক, লেআউটের ধারণা, রঙের প্যালেট ইত্যাদি পরামর্শ। |<br>| <b>শেখা ও টিউটোরিয়াল</b> | কোনো টেকনোলজি, ভাষা, সফটওয়্যার বা হবি শিখতে স্টেপ‑বাই‑স্টেপ গাইড। |<br>| <b>ফোন কন্ট্রোল (সিমুলেটেড)</b> | নিম্নলিখিত ট্যাগ ব্যবহার করে স্মার্টফোনের কিছু কার্যকলাপ সিমুলেট করতে পারি (আপনার ডিভাইসের সঙ্গে সরাসরি সংযোগ নেই, তবে কল্পনা‑সাপেক্ষে): &lt;br&gt; `<code>, </code><code>, </code><code>, </code><code>, </code><code>, </code><code>, </code><code>, </code><code>, </code><code>, </code><code>, </code>` |<br>| <b>অনুবাদ</b> | বাংলা ↔︎ ইংরেজি (এবং অন্যান্য ভাষা) অনুবাদ, টেক্সটের স্বর ও শৈলী পরিবর্তন। |<br>| <b>মজার কন্টেন্ট</b> | রসিকতা, পাজল, ধাঁধা, মিনি‑গেম, কুইজ, রোমান্সি লাইন, রেসিপি ইত্যাদি। |<br>| <b>ব্যক্তিগত সহকারী</b> | টু‑ডু লিস্ট, রিমাইন্ডার, পরিকল্পনা, ক্যালেন্ডার আইডিয়া, ভ্রমণ পরিকল্পনা, উপহার পরামর্শ। |<br><br>আপনি যদি নির্দিষ্ট কোনো কাজ চান—যেমন একটি ওয়েব‑পেজ, কোড, রেসিপি, বা শুধু চ্যাটে কথা বলতে চান—তাহলে আমাকে জানাবেন! 😊</div><div class="msg-actions"><button class="btn green">▶️ ফুল-স্ক্রিন</button><button class="btn sec">⬇️ HTML</button><button class="btn violet">⚡ APK</button><button class="mini-btn">📋 কপি</button><button class="mini-btn">🔊 শুনুন</button><button class="mini-btn">🔄 আবার</button></div></div><div class="msg-wrap user"><div class="msg user">ওহ্</div></div><div class="msg-wrap ai"><div class="msg ai">কোনো বিশেষ কিছু দরকার কি? আপনি কী তৈরি করতে চান, কোনো তথ্য জানতে চান, নাকি শুধু আলাপ করতে চান—যাই হোক, জানান! 😊</div><div class="msg-actions"><button class="mini-btn">📋 কপি</button><button class="mini-btn">🔊 শুনুন</button><button class="mini-btn">🔄 আবার</button></div></div></div>
 
       <div id="plusMenu" class="plus-menu">
         <div class="plus-item" onclick="document.getElementById('chatImgInput').click()">🖼️ ছবি পাঠান</div>
         <div class="plus-item" onclick="document.getElementById('chatVidInput').click()">🎬 ভিডিও পাঠান</div>
-        <div class="plus-item" onclick="togglePlusMenu();document.getElementById('imgGenModal').classList.add('open')">🎨 AI ছবি তৈরি</div>
+        <div class="plus-item" onclick="togglePlusMenu();document.getElementById('imgGenModal').classList.add('open')">✨ AI ছবি তৈরি</div>
+        <div class="plus-item" onclick="togglePlusMenu();document.getElementById('photoModal').classList.add('open')">🎨 ফটো এডিটর</div>
+        <div class="plus-item" onclick="togglePlusMenu();document.getElementById('videoModal').classList.add('open')">🎞️ ভিডিও স্টুডিও</div>
         <div class="plus-item" onclick="document.getElementById('chatFileInput').click()">📄 ফাইল পাঠান</div>
-        <div class="plus-item" style="grid-column:span 2;" onclick="togglePlusMenu();document.getElementById('ideaModal').classList.add('open')">✨ রেডিমেড আইডিয়া লাইব্রেরি</div>
       </div>
       <input type="file" id="chatImgInput" accept="image/*" style="display:none" onchange="handleChatImage(event)">
       <input type="file" id="chatVidInput" accept="video/*" style="display:none" onchange="handleChatVideo(event)">
@@ -292,30 +301,32 @@
       <div id="attachBar" class="attach-bar"></div>
 
       <div class="input-row">
-        <button class="btn sec" onclick="togglePlusMenu()">➕</button>
-        <button id="micBtn" class="btn sec" onclick="startVoiceChat()">🎙️</button>
-        <textarea id="chatInput" placeholder="কথা বলুন, ছবি/ভিডিও দিন বা ছবি তৈরি করুন..."></textarea>
-        <button id="sendBtn" class="btn" onclick="handleSendOrStop()">➤</button>
+        <button class="btn sec" style="border-radius:50%;padding:8px 10px;" onclick="togglePlusMenu()">➕</button>
+        <button id="micBtn" class="btn sec" style="border-radius:50%;padding:8px 10px;" onclick="startVoiceChat()">🎙️</button>
+        <textarea id="chatInput" placeholder="DARK NEXUS-কে জিজ্ঞাসা করুন..."></textarea>
+        <button id="sendBtn" class="btn" style="border-radius:50%;padding:8px 12px;" onclick="handleSendOrStop()">➤</button>
       </div>
     </section>
 
+    <!-- 2. BUILDER -->
     <section id="tab-builder" class="panel">
       <div class="card">
         <label>ওয়েবসাইট, অ্যাপ বা ২ডি/৩ডি গেম:</label>
         <textarea id="builderPrompt" rows="2" placeholder="কী বানাতে বা পরিবর্তন করতে চান লিখুন..."></textarea>
         <label class="chk-item" style="width:fit-content;"><input type="checkbox" id="editModeChk"> 🔄 আগের কোডের ওপরই এডিট করুন</label>
         <div class="row">
-          <button class="btn" onclick="generateWebApp()">✨ তৈরি / আপডেট</button>
-          <button class="btn green" onclick="openFullPreview(document.getElementById('generatedHtml').value)">📺 ফুল-স্ক্রিন</button>
+          <button class="btn" onclick="generateWebApp()">✨ তৈরি</button>
+          <button class="btn green" onclick="openFullPreview(document.getElementById('generatedHtml').value)">📺 খেলুন</button>
           <button class="btn sec" onclick="saveCurrentProject()">💾 সেভ</button>
-          <button class="btn sec" onclick="downloadBuilderHtml()">⬇️ HTML</button>
-          <button class="btn violet" onclick="switchTab('apk')">📦 APK ➡️</button>
+          <button class="btn sec" onclick="downloadBuilderHtml()">⬇️ ডাউনলোড</button>
+          <button class="btn violet" onclick="navTo('apk')">📦 APK</button>
         </div>
       </div>
       <textarea id="generatedHtml" rows="4" placeholder="এখানে HTML/JS কোড থাকবে..."></textarea>
       <iframe id="previewFrame" class="preview-frame" title="Live Preview"></iframe>
     </section>
 
+    <!-- 3. PROJECTS -->
     <section id="tab-projects" class="panel">
       <div class="card">
         <label><b>📁 আপনার সেভ করা অ্যাপ ও গেমসমূহ</b></label>
@@ -323,6 +334,7 @@
       </div>
     </section>
 
+    <!-- 4. APK & ADMIN -->
     <section id="tab-apk" class="panel active">
       <div id="adminPanelCard" class="card" style="display: flex; border-color: var(--primary);">
         <label><b>👑 অ্যাডমিন কন্ট্রোল (শুধুমাত্র নাঈম ভাই)</b></label>
@@ -342,7 +354,7 @@
         </div>
         <div class="row">
           <img id="iconPreview" class="icon-preview" src="" alt="Icon">
-          <div style="flex:1;"><label>🎨 অ্যাপের আইকন (ঐচ্ছিক):</label><input type="file" id="iconFileInput" accept="image/*" onchange="handleIconUpload(event)" style="font-size:0.76rem;"></div>
+          <div style="flex:1;"><label>🎨 অ্যাপের আইকন:</label><input type="file" id="iconFileInput" accept="image/*" onchange="handleIconUpload(event)" style="font-size:0.76rem;"></div>
         </div>
         <div class="chk-grid">
           <label class="chk-item"><input type="checkbox" id="permMic" checked=""> 🎤 মাইক্রোফোন</label>
@@ -358,69 +370,77 @@
       </div>
     </section>
 
+    <!-- 5. GODOT 4 -->
     <section id="tab-godot" class="panel">
       <div class="card">
-        <label>Godot 4 (২ডি বা ৩ডি গেম) আইডিয়া লিখুন:</label>
-        <textarea id="godotPrompt" rows="2" placeholder="যেমন: একটি ২ডি স্পেস শুটার বা ৩ডি কিউব জাম্প গেম বানিয়ে দাও"></textarea>
+        <label>Godot 4 (২ডি বা ৩ডি গেম) আইডিয়া:</label>
+        <textarea id="godotPrompt" rows="2" placeholder="গেমের আইডিয়া লিখুন..."></textarea>
         <div class="row">
-          <button class="btn" onclick="generateGodotProject()">✨ Godot 4 প্রজেক্ট বানান</button>
-          <button class="btn green" onclick="buildGodotApkOnGitHub()">🚀 Godot APK বানান</button>
+          <button class="btn" onclick="generateGodotProject()">✨ প্রজেক্ট বানান</button>
+          <button class="btn green" onclick="buildGodotApkOnGitHub()">🚀 Godot APK</button>
         </div>
         <div id="godotApkStatus" class="status-box">অবস্থা: প্রস্তুত।</div>
         <div id="godotDownloadArea"></div>
       </div>
       <div class="card" style="flex:1; overflow-y:auto;">
-        <label>তৈরি করা `main.gd` (GDScript):</label>
-        <textarea id="godotGdCode" rows="5" placeholder="GDScript কোড এখানে আসবে..."></textarea>
-        <label>তৈরি করা `main.tscn` (Scene):</label>
-        <textarea id="godotTscnCode" rows="4" placeholder="Scene কোড এখানে আসবে..."></textarea>
+        <label>main.gd:</label><textarea id="godotGdCode" rows="4"></textarea>
+        <label>main.tscn:</label><textarea id="godotTscnCode" rows="4"></textarea>
       </div>
     </section>
 
+    <!-- 6. USER FEEDBACK -> ADMIN GMAIL -->
+    <section id="tab-feedback" class="panel">
+      <div class="card">
+        <label><b>📝 নির্মাতার কাছে মতামত বা সমস্যা জানান</b></label>
+        <p class="hint">আপনার নাম, ইমেইল ও মতামত সরাসরি অ্যাডমিন নাঈম ভাইয়ের কাছে পৌঁছে যাবে।</p>
+        <textarea id="fbMessage" rows="4" placeholder="আপনার মতামত বা কোনো সমস্যা থাকলে বিস্তারিত লিখুন..."></textarea>
+        <button class="btn green" onclick="sendUserFeedback()">📤 মতামত পাঠান</button>
+        <div id="fbStatus" class="status-box">অবস্থা: প্রস্তুত।</div>
+      </div>
+    </section>
+
+    <!-- 7. SETTINGS -->
     <section id="tab-settings" class="panel">
       <div class="card">
-        <label><b>১. 🎨 থিম, 🗣️ কণ্ঠ মোড ও 🔔 নোটিফিকেশন</b></label>
+        <label><b>১. 🎨 থিম, 🗣️ কণ্ঠ ও 🔔 নোটিফিকেশন</b></label>
         <select id="themeSelect" onchange="applyTheme(this.value)">
-          <option value="crimson">🔴 Cyber Crimson (ডিফল্ট)</option>
+          <option value="crimson">🔴 Cyber Crimson</option>
           <option value="green">🟢 Hacker Green</option>
           <option value="blue">🔵 Neon Blue</option>
           <option value="gold">🟡 Royal Gold</option>
         </select>
-        <select id="voiceEngineSelect">
-          <option value="smart">✨ স্মার্ট (Gemini HD + আনলিমিটেড ফাস্ট ব্যাকআপ)</option>
-          <option value="unlimited">⚡ শুধু আনলিমিটেড ফাস্ট কণ্ঠ (০.১ সেকেন্ড)</option>
-        </select>
-        <label class="chk-item"><input type="checkbox" id="readNotifChk" onchange="toggleNotifReader(this.checked)"> 🔔 FB/WhatsApp/Gmail নোটিফিকেশন পড়ে শোনাও</label>
+        <div class="row">
+          <select id="voiceGenderSelect" style="flex:1;"><option value="female">👩 মেয়ে কণ্ঠ</option><option value="male">👨 ছেলে কণ্ঠ</option></select>
+          <select id="voiceEngineSelect" style="flex:1;"><option value="smart">✨ Gemini + ফাস্ট</option><option value="unlimited">⚡ আনলিমিটেড ফাস্ট</option></select>
+        </div>
+        <label class="chk-item"><input type="checkbox" id="autoSpeakChk" checked=""> 🔊 উত্তর ভয়েসে শোনাও</label>
+        <label class="chk-item"><input type="checkbox" id="readNotifChk" onchange="toggleNotifReader(this.checked)"> 🔔 FB/WA/Gmail নোটিফিকেশন পড়ে শোনাও</label>
         <button class="btn sec" onclick="openNotifPerm()">🔓 নোটিফিকেশন পারমিশন চালু করুন</button>
       </div>
       <div class="card">
-        <label><b>২. ফ্রি AI সেটিংস (আনলিমিটেড কাজের জন্য Groq সেরা)</b></label>
+        <label><b>২. 🤖 ফ্রি AI API সেটিংস</b></label>
         <div id="savedKeysStatus" class="status-box" style="font-size:0.75rem;">ব্যাকআপ স্ট্যাটাস: ✅ Groq | ✅ Gemini | ❌ OpenRouter</div>
         <select id="providerSelect" onchange="onProviderChange()">
-          <option value="groq">⚡ Groq (gsk_...) — প্রতিদিন ১,০০০ ফ্রি মেসেজ (সবচেয়ে ফাস্ট)</option>
-          <option value="gemini">Google Gemini (AIza...) — ছবি ও ভিডিও দেখার জন্য</option>
+          <option value="groq">⚡ Groq (gsk_...) — প্রতিদিন ১,০০০ ফ্রি মেসেজ</option>
+          <option value="gemini">Google Gemini (AIza...)</option>
           <option value="openrouter">OpenRouter (sk-or-...)</option>
         </select>
         <input id="apiKeyInput" type="password" placeholder="AI API Key পেস্ট করুন..." oninput="autoDetectProvider()">
         <div class="row">
           <select id="modelSelect" style="flex:1;" onchange="document.getElementById('modelInput').value = this.value"><option value="openai/gpt-oss-120b">openai/gpt-oss-120b</option><option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option><option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b</option></select>
-          <button class="btn sec" onclick="fetchModels()">🔄 মডেল লোড</button>
+          <button class="btn sec" onclick="fetchModels()">🔄 লোড</button>
         </div>
         <input id="modelInput" type="text" placeholder="মডেলের নাম">
       </div>
       <div class="card">
-        <label><b>৩. 🧠 অতিরিক্ত নোট (ঐচ্ছিক)</b></label>
-        <textarea id="memoryInput" rows="2" placeholder="অতিরিক্ত কোনো পছন্দ থাকলে লিখুন..."></textarea>
-      </div>
-      <div class="card">
-        <label><b>৪. GitHub অটো-APK ও ব্রডকাস্ট সেটিংস</b></label>
-        <input id="ghTokenInput" type="password" placeholder="GitHub Token (repo ও workflow টিক সহ)">
+        <label><b>৩. GitHub ও ফিডব্যাক সেটিংস</b></label>
+        <input id="ghTokenInput" type="password" placeholder="GitHub Token (repo + workflow)">
         <input id="ghRepoInput" type="text" value="dark-nexus-android-app" placeholder="Android রিপোর নাম">
-        <input id="ghGodotRepoInput" type="text" value="dark-nexus-godot-game" placeholder="Godot 4 রিপোর নাম">
+        <input id="web3FormsInput" type="password" placeholder="Web3Forms Key (ঐচ্ছিক - ইউজার মতামত মেইলে পেতে)">
         <button class="btn green" onclick="saveSettings()">💾 সব সেটিংস সেভ করুন</button>
       </div>
       <div class="card">
-        <label><b>৫. ব্যাকআপ ও রিস্টোর</b></label>
+        <label><b>৪. ব্যাকআপ ও রিস্টোর</b></label>
         <div class="row">
           <button class="btn sec" onclick="exportBackup()">💾 ব্যাকআপ (.json)</button>
           <button class="btn sec" onclick="document.getElementById('backupFileInput').click()">📂 রিস্টোর</button>
@@ -432,6 +452,7 @@
 
   <script>
     const DEFAULT_BROADCAST_URL = 'https://raw.githubusercontent.com/mdhapes60-eng/my-ai-android-app/main/announcement.json';
+    const DEFAULT_WEB3FORMS_KEY = '';
     const CREATOR_PROFILE = Object.freeze({
       name: 'নাঈম ভাই (Nayem Vai)', father: 'মোঃ আনোয়ার', mother: 'হাফিজা',
       sister: 'আমেনা', address: 'পাথরঘাটা, বরগুনা, বরিশাল', tiktok: 'https://www.tiktok.com/@nayemvai142'
@@ -445,14 +466,18 @@
       openrouter: { model: 'openrouter/free', list: ['openrouter/free'] }
     };
 
-    const PERSONA_PROMPTS = {
-      general: 'You are DARK NEXUS AI, a friendly, smart all-in-one assistant.',
-      gamedev: 'You are DARK NEXUS AI (Expert HTML5 Canvas & Mobile Game Developer). Build polished 2D Top-Down HTML5 Canvas games with mobile touch buttons.',
-      appdev: 'You are DARK NEXUS AI (Senior Mobile & Web UI/UX Architect). Design sleek, modern, mobile-first apps.',
-      mentor: 'You are DARK NEXUS AI (Patient Teacher & Advisor). Explain concepts clearly step-by-step in simple Bengali.'
-    };
+    let customIconBase64 = '', attachments = [], currentThreadId = null, currentAbortCtrl = null, authMode = 'login', splashAnimId = null, currentTtsAudio = null, photoImgObj = null, photoFilter = 'none';
 
-    let customIconBase64 = '', attachments = [], currentThreadId = null, currentAbortCtrl = null, authMode = 'login', splashAnimId = null, currentTtsAudio = null;
+    // --- NATIVE DOWNLOAD HELPER (FIXES APK DOWNLOAD BUTTON!) ---
+    function downloadTextFileSafe(fileName, content, mime = 'text/html') {
+      if (window.AndroidBridge?.saveTextToDownloads) {
+        window.AndroidBridge.saveTextToDownloads(fileName, content, mime);
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+      a.download = fileName; a.click();
+    }
 
     function start3DSplash() {
       const c = document.getElementById('splashCanvas'), ctx = c.getContext('2d');
@@ -460,25 +485,46 @@
       const pts = Array.from({ length: 48 }, () => ({ x: (Math.random() - 0.5) * 600, y: (Math.random() - 0.5) * 600, z: Math.random() * 600 + 50 }));
       let t = 0;
       function frame() {
-        t += 0.03; ctx.fillStyle = 'rgba(3, 2, 8, 0.28)'; ctx.fillRect(0, 0, c.width, c.height);
+        t += 0.03; ctx.fillStyle = 'rgba(5, 5, 8, 0.28)'; ctx.fillRect(0, 0, c.width, c.height);
         const cx = c.width / 2, cy = c.height / 2;
         pts.forEach(p => { p.z -= 4; if (p.z < 10) p.z = 600; const k = 260 / p.z; ctx.beginPath(); ctx.arc(cx + p.x * k, cy + p.y * k, Math.max(1, 3.5 * k), 0, Math.PI * 2); ctx.fillStyle = p.z % 2 < 1 ? '#fb7185' : '#a78bfa'; ctx.fill(); });
         for (let r = 0; r < 3; r++) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * (r % 2 ? 1 : -1) + r); ctx.scale(1, 0.45 + 0.25 * Math.sin(t + r)); ctx.beginPath(); ctx.arc(0, 0, 110 + r * 32, 0, Math.PI * 2); ctx.strokeStyle = r === 0 ? '#e11d48aa' : r === 1 ? '#7c3aedaa' : '#38bdf888'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore(); }
         splashAnimId = requestAnimationFrame(frame);
       }
       frame();
-      setTimeout(() => closeSplash(false), 3800);
+      setTimeout(() => closeSplash(false), 3200);
     }
-
     function enterAppWithVoice() { closeSplash(true); }
     function closeSplash(withVoice) {
       const sp = document.getElementById('splashScreen'); if (!sp || sp.style.display === 'none') return;
-      cancelAnimationFrame(splashAnimId); sp.style.opacity = '0'; setTimeout(() => { sp.style.display = 'none'; }, 450);
+      cancelAnimationFrame(splashAnimId); sp.style.opacity = '0'; setTimeout(() => { sp.style.display = 'none'; }, 400);
       if (withVoice) speakWelcomeGuide();
     }
-
     function speakWelcomeGuide() {
-      speakOut('আসসালামু আলাইকুম! আপনাকে নাঈম ভাইয়ের ডার্ক নেক্সাস এআই অ্যাপসে স্বাগতম। প্রথমে আপনার জিমেইল এবং পাসওয়ার্ড দিয়ে লগইন করুন। এরপর সেটিংসে গিয়ে ফ্রি গ্রক বা জেমিনি এপিআই কী বসালেই আপনি চ্যাট করতে পারবেন, ছবি ও গেম বানাতে পারবেন এবং আসল এপিকে তৈরি করতে পারবেন।', true);
+      speakOut('আসসালামু আলাইকুম! আপনাকে নাঈম ভাইয়ের ডার্ক নেক্সাস এআই অ্যাপসে স্বাগতম। লগইন করে সেটিংস থেকে ফ্রি গ্রক বা জেমিনি এপিআই কী বসালেই সব ফিচার ব্যবহার করতে পারবেন।', true);
+    }
+
+    // --- FEEDBACK TO ADMIN ---
+    async function sendUserFeedback() {
+      const msg = document.getElementById('fbMessage').value.trim();
+      const st = document.getElementById('fbStatus');
+      if (!msg) return alert('আপনার মতামত লিখুন!');
+      const sess = JSON.parse(localStorage.getItem('dark_nexus_session') || '{}');
+      const w3k = getCfg().web3Key || DEFAULT_WEB3FORMS_KEY;
+      const info = `ইউজার: ${sess.name || 'অজানা'}\nGmail: ${sess.email || 'নেই'}\nসময়: ${new Date().toLocaleString('bn-BD')}\n\nমতামত:\n${msg}`;
+      if (w3k) {
+        try {
+          st.textContent = '⏳ পাঠানো হচ্ছে...';
+          const r = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ access_key: w3k, subject: `DARK NEXUS Feedback from ${sess.name}`, from_name: sess.name, message: info })
+          });
+          const d = await r.json();
+          if (d.success) { st.textContent = '✅ আপনার মতামত নাঈম ভাইয়ের অ্যাডমিন ইমেইলে পাঠানো হয়েছে!'; document.getElementById('fbMessage').value = ''; return; }
+        } catch (_) {}
+      }
+      window.location.href = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent('DARK NEXUS Feedback')}&body=${encodeURIComponent(info)}`;
+      st.textContent = '📧 ইমেইল অ্যাপ খোলা হয়েছে—Send চাপুন!';
     }
 
     // --- BROADCAST ---
@@ -508,7 +554,7 @@
       } catch (e) { st.textContent = '❌ ' + e.message; }
     }
 
-    function openNotifPerm() { if (window.AndroidBridge?.openNotifListenerSettings) window.AndroidBridge.openNotifListenerSettings(); else alert('APK ইনস্টল করলে নোটিফিকেশন পারমিশন পেজ খুলবে!'); }
+    function openNotifPerm() { if (window.AndroidBridge?.openNotifListenerSettings) window.AndroidBridge.openNotifListenerSettings(); else alert('APK ইনস্টল করলে কাজ করবে!'); }
     function toggleNotifReader(on) { localStorage.setItem('dark_nexus_read_notif', on ? '1' : '0'); if (window.AndroidBridge?.setReadNotifs) window.AndroidBridge.setReadNotifs(on); }
 
     // --- AUTH ---
@@ -539,17 +585,17 @@
       if (!sess) { document.getElementById('authScreen').style.display = 'flex'; return; }
       document.getElementById('authScreen').style.display = 'none';
       document.getElementById('adminPanelCard').style.display = sess.isAdmin ? 'flex' : 'none';
-      document.getElementById('userBadge').innerHTML = sess.isAdmin ? `👑 <b>${sess.name}</b><br><span style="color:#10b981">অ্যাডমিন আনলকড</span>` : `👤 <b>${sess.name}</b> (${sess.email})`;
+      document.getElementById('userBadge').innerHTML = sess.isAdmin ? `👑 <b>${sess.name}</b>` : `👤 <b>${sess.name}</b> (${sess.email})`;
       checkAdminBroadcast();
     }
     function logoutUser() { localStorage.removeItem('dark_nexus_session'); toggleDrawer(); document.getElementById('authPass').value = ''; applyAuthSession(); }
 
     function getCfg() {
-      for (const k of ['dark_nexus_v12_1', 'dark_nexus_v12', 'dark_nexus_v11', 'dark_nexus_v10']) {
+      for (const k of ['dark_nexus_v13', 'dark_nexus_v12_1', 'dark_nexus_v12', 'dark_nexus_v11']) {
         const val = localStorage.getItem(k);
-        if (val) { if (k !== 'dark_nexus_v12_1') localStorage.setItem('dark_nexus_v12_1', val); return JSON.parse(val); }
+        if (val) { if (k !== 'dark_nexus_v13') localStorage.setItem('dark_nexus_v13', val); return JSON.parse(val); }
       }
-      return { provider: 'groq', keys: {}, models: {}, ghToken: '', ghRepo: 'dark-nexus-android-app', ghGodotRepo: 'dark-nexus-godot-game', memory: '', theme: 'crimson', voiceEngine: 'smart' };
+      return { provider: 'groq', keys: {}, models: {}, ghToken: '', ghRepo: 'dark-nexus-android-app', web3Key: '', theme: 'crimson', voiceEngine: 'smart', voiceGender: 'female' };
     }
     function applyTheme(t) { if (!t || t === 'crimson') document.body.removeAttribute('data-theme'); else document.body.setAttribute('data-theme', t); }
     function updateSavedKeysStatus() {
@@ -562,14 +608,12 @@
       applyTheme(cfg.theme || 'crimson');
       document.getElementById('themeSelect').value = cfg.theme || 'crimson';
       document.getElementById('voiceEngineSelect').value = cfg.voiceEngine || 'smart';
+      document.getElementById('voiceGenderSelect').value = cfg.voiceGender || 'female';
       document.getElementById('providerSelect').value = cfg.provider || 'groq';
       document.getElementById('ghTokenInput').value = cfg.ghToken || '';
       document.getElementById('ghRepoInput').value = cfg.ghRepo || 'dark-nexus-android-app';
-      document.getElementById('ghGodotRepoInput').value = cfg.ghGodotRepo || 'dark-nexus-godot-game';
-      document.getElementById('memoryInput').value = cfg.memory || '';
-      const rn = localStorage.getItem('dark_nexus_read_notif') === '1';
-      document.getElementById('readNotifChk').checked = rn;
-      if (window.AndroidBridge?.setReadNotifs) window.AndroidBridge.setReadNotifs(rn);
+      document.getElementById('web3FormsInput').value = cfg.web3Key || '';
+      document.getElementById('readNotifChk').checked = localStorage.getItem('dark_nexus_read_notif') === '1';
       loadProviderFields(cfg.provider || 'groq'); updateSavedKeysStatus(); initThreads(); renderProjects();
     }
 
@@ -604,43 +648,41 @@
       const key = document.getElementById('apiKeyInput').value.trim(), model = document.getElementById('modelInput').value.trim() || DEFAULTS[p].model;
       if (key) { cfg.provider = p; cfg.keys[p] = key; cfg.models[p] = model; }
       cfg.theme = document.getElementById('themeSelect').value; cfg.voiceEngine = document.getElementById('voiceEngineSelect').value;
-      cfg.memory = document.getElementById('memoryInput').value.trim(); cfg.ghToken = document.getElementById('ghTokenInput').value.trim();
+      cfg.voiceGender = document.getElementById('voiceGenderSelect').value;
+      cfg.ghToken = document.getElementById('ghTokenInput').value.trim();
       cfg.ghRepo = (document.getElementById('ghRepoInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-')) || 'dark-nexus-android-app';
-      cfg.ghGodotRepo = (document.getElementById('ghGodotRepoInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-')) || 'dark-nexus-godot-game';
-      document.getElementById('ghRepoInput').value = cfg.ghRepo; document.getElementById('ghGodotRepoInput').value = cfg.ghGodotRepo;
-      localStorage.setItem('dark_nexus_v12_1', JSON.stringify(cfg)); applyTheme(cfg.theme); updateSavedKeysStatus();
-      alert('✅ সব সেটিংস সেভ হয়েছে!'); switchTab('chat');
+      cfg.web3Key = document.getElementById('web3FormsInput').value.trim();
+      localStorage.setItem('dark_nexus_v13', JSON.stringify(cfg)); applyTheme(cfg.theme); updateSavedKeysStatus();
+      alert('✅ সব সেটিংস সেভ হয়েছে!'); navTo('chat');
     }
 
     function exportBackup() {
-      const data = { cfg: localStorage.getItem('dark_nexus_v12_1'), projects: localStorage.getItem('dark_nexus_projects'), threads: localStorage.getItem('dark_nexus_threads_v8') };
-      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = 'dark-nexus-v12-backup.json'; a.click();
+      const data = { cfg: localStorage.getItem('dark_nexus_v13'), projects: localStorage.getItem('dark_nexus_projects'), threads: localStorage.getItem('dark_nexus_threads_v8') };
+      downloadTextFileSafe('dark-nexus-v13-backup.json', JSON.stringify(data), 'application/json');
     }
     function importBackup(e) {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader(); r.onload = ev => {
         try {
           const d = JSON.parse(ev.target.result);
-          if (d.cfg) localStorage.setItem('dark_nexus_v12_1', d.cfg); if (d.projects) localStorage.setItem('dark_nexus_projects', d.projects); if (d.threads) localStorage.setItem('dark_nexus_threads_v8', d.threads);
+          if (d.cfg) localStorage.setItem('dark_nexus_v13', d.cfg); if (d.projects) localStorage.setItem('dark_nexus_projects', d.projects); if (d.threads) localStorage.setItem('dark_nexus_threads_v8', d.threads);
           initApp(); alert('✅ রিস্টোর হয়েছে!');
         } catch (_) { alert('❌ ভুল ফাইল!'); }
       }; r.readAsText(f);
     }
 
-    function switchTab(name) {
+    function navTo(name) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + name).classList.add('active');
-      document.querySelector(`.tab-btn[data-tab="${name}"]`)?.classList.add('active');
+      if (document.getElementById('historyDrawer').classList.contains('open')) toggleDrawer();
     }
-
     function toggleDrawer() { document.getElementById('historyDrawer').classList.toggle('open'); document.getElementById('drawerBg').classList.toggle('open'); }
     function getThreads() { return JSON.parse(localStorage.getItem('dark_nexus_threads_v8') || '[]'); }
     function saveThreads(t) { localStorage.setItem('dark_nexus_threads_v8', JSON.stringify(t)); }
-    function initThreads() { let threads = getThreads(); if (!threads.length) { threads = [{ id: Date.now(), title: 'নতুন আলোচনা', messages: [] }]; saveThreads(threads); } currentThreadId = threads[0].id; renderThreadList(); renderChatHistory(); }
-    function createNewThread() { const threads = getThreads(), id = Date.now(); threads.unshift({ id, title: 'নতুন আলোচনা', messages: [] }); saveThreads(threads); currentThreadId = id; renderThreadList(); renderChatHistory(); toggleDrawer(); }
+    function initThreads() { let threads = getThreads(); if (!threads.length) { threads = [{ id: Date.now(), title: 'নতুন চ্যাট', messages: [] }]; saveThreads(threads); } currentThreadId = threads[0].id; renderThreadList(); renderChatHistory(); }
+    function createNewThread() { const threads = getThreads(), id = Date.now(); threads.unshift({ id, title: 'নতুন চ্যাট', messages: [] }); saveThreads(threads); currentThreadId = id; renderThreadList(); renderChatHistory(); if (document.getElementById('historyDrawer').classList.contains('open')) toggleDrawer(); }
     function switchThread(id) { currentThreadId = id; renderThreadList(); renderChatHistory(); toggleDrawer(); }
-    function deleteThread(id, e) { e.stopPropagation(); let threads = getThreads().filter(t => t.id !== id); if (!threads.length) threads = [{ id: Date.now(), title: 'নতুন আলোচনা', messages: [] }]; saveThreads(threads); if (currentThreadId === id) currentThreadId = threads[0].id; renderThreadList(); renderChatHistory(); }
+    function deleteThread(id, e) { e.stopPropagation(); let threads = getThreads().filter(t => t.id !== id); if (!threads.length) threads = [{ id: Date.now(), title: 'নতুন চ্যাট', messages: [] }]; saveThreads(threads); if (currentThreadId === id) currentThreadId = threads[0].id; renderThreadList(); renderChatHistory(); }
     function renderThreadList() {
       const box = document.getElementById('threadList'); box.innerHTML = '';
       getThreads().forEach(t => {
@@ -652,19 +694,18 @@
     function getCurrentMessages() { const t = getThreads().find(x => x.id === currentThreadId); return t ? t.messages : []; }
     function saveCurrentMessages(msgs, firstTitle = null) {
       const threads = getThreads(), idx = threads.findIndex(x => x.id === currentThreadId);
-      if (idx !== -1) { threads[idx].messages = msgs.slice(-20); if (firstTitle && threads[idx].title === 'নতুন আলোচনা') threads[idx].title = firstTitle.slice(0, 26); saveThreads(threads); renderThreadList(); }
+      if (idx !== -1) { threads[idx].messages = msgs.slice(-20); if (firstTitle && threads[idx].title === 'নতুন চ্যাট') threads[idx].title = firstTitle.slice(0, 26); saveThreads(threads); renderThreadList(); }
     }
 
-    async function streamSingleProvider(p, key, model, messagesList, systemPrompt, mediaParts, useSearch, signal, onToken) {
+    async function streamSingleProvider(p, key, model, messagesList, systemPrompt, mediaParts, signal, onToken) {
       if (p === 'gemini') {
         const contents = messagesList.map((m, idx) => {
           const parts = [{ text: (idx === 0 && systemPrompt) ? `${systemPrompt}\n\n${m.content}` : m.content }];
           if (idx === messagesList.length - 1 && mediaParts.length) mediaParts.forEach(mp => parts.push({ inline_data: { mime_type: mp.mime, data: mp.b64 } }));
           return { role: m.role === 'assistant' ? 'model' : 'user', parts };
         });
-        const bodyObj = { contents }; if (useSearch) bodyObj.tools = [{ google_search: {} }];
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${key}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj), signal
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents }), signal
         });
         if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error?.message || `HTTP ${res.status}`); }
         const reader = res.body.getReader(), decoder = new TextDecoder(); let fullText = '', buffer = '';
@@ -690,23 +731,21 @@
       }
     }
 
-    async function callAIStream(messagesList, systemPrompt, mediaParts, useSearch, signal, onToken) {
-      const cfg = getCfg();
-      // If media attached, force Gemini first!
-      const primary = mediaParts.length ? 'gemini' : (cfg.provider || 'groq');
+    async function callAIStream(messagesList, systemPrompt, mediaParts, signal, onToken) {
+      const cfg = getCfg(), primary = mediaParts.length ? 'gemini' : (cfg.provider || 'groq');
       const order = [primary, ...['groq', 'gemini', 'openrouter'].filter(x => x !== primary)].filter(p => cfg.keys?.[p]);
-      if (!order.length) { alert('আগে ⚙️ সেটিংসে অন্তত একটি ফ্রি AI Key সেভ করুন!'); switchTab('settings'); throw new Error('Missing AI Key'); }
+      if (!order.length) { alert('আগে ⚙️ সেটিংসে একটি ফ্রি AI Key সেভ করুন!'); navTo('settings'); throw new Error('Missing AI Key'); }
       let lastErr = null;
       for (let i = 0; i < order.length; i++) {
         const p = order[i], key = cfg.keys[p], model = cfg.models?.[p] || DEFAULTS[p].model;
         try {
-          if (i > 0) onToken(`⚡ ${order[i - 1].toUpperCase()} ব্যস্ত থাকায় ${p.toUpperCase()}-এ সুইচ হয়েছে...\n\n`);
-          return await streamSingleProvider(p, key, model, messagesList, systemPrompt, mediaParts, useSearch, signal, onToken);
-        } catch (e) { if (e.name === 'AbortError') throw e; lastErr = e; if (!/quota|429|rate limit|exceeded/i.test(e.message) && i === 0 && order.length === 1) throw e; }
+          if (i > 0) onToken(`⚡ ${p.toUpperCase()}-এ সুইচ হয়েছে...\n\n`);
+          return await streamSingleProvider(p, key, model, messagesList, systemPrompt, mediaParts, signal, onToken);
+        } catch (e) { if (e.name === 'AbortError') throw e; lastErr = e; }
       }
       throw lastErr || new Error('সব AI লিমিট শেষ।');
     }
-    async function callAIOnce(messagesList, systemPrompt = '') { let out = ''; await callAIStream(messagesList, systemPrompt, [], false, null, t => { out = t; }); return out; }
+    async function callAIOnce(messagesList, systemPrompt = '') { let out = ''; await callAIStream(messagesList, systemPrompt, [], null, t => { out = t; }); return out; }
 
     function escHtml(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function renderMarkdownSafe(text) {
@@ -718,25 +757,46 @@
       return html.replace(/\n/g, '<br>');
     }
 
-    // --- FREE AI IMAGE GENERATOR ---
+    // --- PHOTO EDITOR & VIDEO STUDIO ---
+    function loadPhotoEditor(e) {
+      const f = e.target.files[0]; if (!f) return; photoFilter = 'none';
+      const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { photoImgObj = img; renderPhotoCanvas(); }; img.src = ev.target.result; }; r.readAsDataURL(f);
+    }
+    function renderPhotoCanvas() {
+      if (!photoImgObj) return;
+      const c = document.getElementById('photoCanvas'); c.width = photoImgObj.width; c.height = photoImgObj.height;
+      const ctx = c.getContext('2d'); ctx.filter = photoFilter; ctx.drawImage(photoImgObj, 0, 0);
+    }
+    function applyPhotoFilter(f) { photoFilter = f; renderPhotoCanvas(); }
+    function drawPhotoText() {
+      if (!photoImgObj) return;
+      const txt = document.getElementById('photoTextInput').value.trim(); if (!txt) return;
+      const c = document.getElementById('photoCanvas'), ctx = c.getContext('2d');
+      ctx.filter = 'none'; ctx.font = `bold ${Math.max(24, c.width / 14)}px sans-serif`;
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 4; ctx.strokeText(txt, 24, c.height - 30); ctx.fillText(txt, 24, c.height - 30);
+    }
+    function downloadEditedPhoto() {
+      if (!photoImgObj) return;
+      const dataUrl = document.getElementById('photoCanvas').toDataURL('image/png');
+      if (window.AndroidBridge?.saveBase64ToDownloads) window.AndroidBridge.saveBase64ToDownloads('nexus-photo-' + Date.now() + '.png', dataUrl.split(',')[1], 'image/png');
+      else { const a = document.createElement('a'); a.href = dataUrl; a.download = 'nexus-photo.png'; a.click(); }
+    }
+    function loadVideoStudio(e) { const f = e.target.files[0]; if (f) document.getElementById('videoPlayer').src = URL.createObjectURL(f); }
+
     async function generateAiImage() {
       const promptBn = document.getElementById('imgGenPrompt').value.trim(); if (!promptBn) return;
       document.getElementById('imgGenModal').classList.remove('open');
       addMsgBubble(`🎨 ছবি তৈরি করো: ${promptBn}`, 'user');
       const loading = addMsgBubble('🎨 ছবি আঁকা হচ্ছে...', 'ai', true);
       try {
-        let engPrompt = promptBn;
-        const cfg = getCfg();
-        if (cfg.keys?.groq || cfg.keys?.gemini) {
-          engPrompt = await callAIOnce([{ role: 'user', content: `Translate this image description into a short, vivid English prompt (max 20 words, only output the English prompt): ${promptBn}` }]);
-        }
+        let engPrompt = promptBn; const cfg = getCfg();
+        if (cfg.keys?.groq || cfg.keys?.gemini) engPrompt = await callAIOnce([{ role: 'user', content: `Translate to a short vivid English image prompt (max 20 words, only output prompt): ${promptBn}` }]);
         const imgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(engPrompt.trim())}?width=768&height=768&nologo=true&seed=${Date.now()}`;
         loading.innerHTML = `✨ আপনার ছবি তৈরি হয়েছে:<br><img class="gen-img" src="${imgUrl}" alt="AI Image" /><br><a class="btn green" style="margin-top:8px;" href="${imgUrl}" target="_blank">⬇️ ছবি ডাউনলোড</a>`;
       } catch (e) { loading.textContent = '❌ ' + e.message; }
     }
 
     function togglePlusMenu() { document.getElementById('plusMenu').classList.toggle('open'); }
-    function pickIdea(txt) { document.getElementById('ideaModal').classList.remove('open'); document.getElementById('chatInput').value = txt; sendChat(); }
     function renderAttachBar() {
       const bar = document.getElementById('attachBar');
       if (!attachments.length) { bar.style.display = 'none'; bar.innerHTML = ''; return; }
@@ -767,7 +827,6 @@
     }
     function handleChatFile(e) { const f = e.target.files[0]; if (!f) return; togglePlusMenu(); const r = new FileReader(); r.onload = ev => { attachments.push({ type: 'file', name: '📄 ' + f.name, text: ev.target.result }); renderAttachBar(); }; r.readAsText(f); e.target.value = ''; }
 
-    // --- HUMAN-LIKE FEMALE / MALE VOICE (GEMINI 3.8 + UNLIMITED GOOGLE BENGALI FALLBACK) ---
     function pcmBase64ToWavUrl(b64Pcm, sampleRate = 24000) {
       const bin = atob(b64Pcm), pcmLen = bin.length, buf = new ArrayBuffer(44 + pcmLen), view = new DataView(buf);
       const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
@@ -778,37 +837,29 @@
       const bytes = new Uint8Array(buf, 44); for (let i = 0; i < pcmLen; i++) bytes[i] = bin.charCodeAt(i);
       return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
     }
-
     function stopSpeaking() {
       if (currentTtsAudio) { try { currentTtsAudio.pause(); } catch (_) {} currentTtsAudio = null; }
       try { if (window.AndroidBridge?.stopSpeak) window.AndroidBridge.stopSpeak(); if (typeof speechSynthesis !== 'undefined' && speechSynthesis) speechSynthesis.cancel(); } catch (_) {}
     }
-
     async function speakOut(text, force = false) {
       if (!force && !document.getElementById('autoSpeakChk').checked) return;
       stopSpeaking();
       const clean = (text || '').replace(/```[\s\S]*?```/g, 'কোড তৈরি হয়েছে।').replace(/\[\[ACTION:[\s\S]*?\]\]/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}*#`]/gu, '').trim();
       if (!clean) return;
-
       const cfg = getCfg(), gender = document.getElementById('voiceGenderSelect').value, engine = cfg.voiceEngine || 'smart';
       if (engine === 'smart' && cfg.keys?.gemini && clean.length < 350) {
         try {
-          const voiceName = gender === 'male' ? 'Puck' : 'Kore';
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${cfg.keys.gemini}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: clean }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } } } })
+            body: JSON.stringify({ contents: [{ parts: [{ text: clean }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: gender === 'male' ? 'Puck' : 'Kore' } } } } })
           });
-          const d = await r.json();
-          const b64 = d.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+          const d = await r.json(); const b64 = d.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
           if (b64) { currentTtsAudio = new Audio(pcmBase64ToWavUrl(b64)); await currentTtsAudio.play(); return; }
         } catch (_) {}
       }
-
       try {
         if (window.AndroidBridge?.speakGender) { window.AndroidBridge.speakGender(clean, gender); return; }
-        if (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') {
-          const u = new SpeechSynthesisUtterance(clean); u.lang = 'bn-BD'; u.pitch = gender === 'male' ? 0.88 : 1.15; speechSynthesis.speak(u);
-        }
+        if (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') { const u = new SpeechSynthesisUtterance(clean); u.lang = 'bn-BD'; u.pitch = gender === 'male' ? 0.88 : 1.15; speechSynthesis.speak(u); }
       } catch (_) {}
     }
 
@@ -817,7 +868,7 @@
     function startVoiceChat() {
       const btn = document.getElementById('micBtn');
       if (window.AndroidBridge?.startVoiceInput) { btn.classList.add('mic-active'); window.AndroidBridge.startVoiceInput('bn-BD'); return; }
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return alert('ভয়েস ইনপুট সাপোর্ট নেই।');
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return alert('ভয়েস সাপোর্ট নেই।');
       const rec = new SR(); rec.lang = 'bn-BD'; btn.classList.add('mic-active');
       rec.onresult = e => { btn.classList.remove('mic-active'); document.getElementById('chatInput').value = e.results[0][0].transcript; sendChat(); };
       rec.onerror = rec.onend = () => btn.classList.remove('mic-active'); rec.start();
@@ -830,13 +881,9 @@
         if (cmd === 'TORCH_ON') window.AndroidBridge.toggleFlashlight(true);
         else if (cmd === 'TORCH_OFF') window.AndroidBridge.toggleFlashlight(false);
         else if (cmd === 'BUBBLE_ON') window.AndroidBridge.startBubble();
-        else if (cmd === 'BUBBLE_OFF') window.AndroidBridge.stopBubble();
         else if (cmd === 'OPEN_APP' && parts[1]) window.AndroidBridge.launchAppByName(parts[1]);
-        else if (cmd === 'SMS' && parts[1] && parts[2]) window.AndroidBridge.sendSms(parts[1], parts[2]);
         else if (cmd === 'HOME') window.AndroidBridge.goHome();
         else if (cmd === 'BACK') window.AndroidBridge.doGlobalAction(1);
-        else if (cmd === 'NOTIF') window.AndroidBridge.doGlobalAction(4);
-        else if (cmd === 'SCREENSHOT') window.AndroidBridge.doGlobalAction(9);
         else if (cmd === 'DIAL' && parts[1]) window.AndroidBridge.dialPhone(parts[1]);
       }
       return cleanReply;
@@ -850,9 +897,9 @@
       const htmlCode = extractHtmlFromText(rawText), actions = document.createElement('div'); actions.className = 'msg-actions';
       if (htmlCode) {
         const b1 = document.createElement('button'); b1.className = 'btn green'; b1.textContent = '▶️ ফুল-স্ক্রিন'; b1.onclick = () => openFullPreview(htmlCode);
-        const bEdit = document.createElement('button'); bEdit.className = 'btn sec'; bEdit.textContent = '✏️ এডিট'; bEdit.onclick = () => { document.getElementById('generatedHtml').value = htmlCode; const inp = document.getElementById('chatInput'); inp.value = 'আগের বানানো অ্যাপটার এই পরিবর্তন করো: '; inp.focus(); };
+        const bDl = document.createElement('button'); bDl.className = 'btn sec'; bDl.textContent = '⬇️ HTML'; bDl.onclick = () => downloadTextFileSafe('nexus-app-' + Date.now() + '.html', htmlCode, 'text/html');
         const b2 = document.createElement('button'); b2.className = 'btn violet'; b2.textContent = '⚡ APK'; b2.onclick = () => buildApkFromChat(htmlCode);
-        actions.appendChild(b1); actions.appendChild(bEdit); actions.appendChild(b2);
+        actions.appendChild(b1); actions.appendChild(bDl); actions.appendChild(b2);
       }
       const cBtn = document.createElement('button'); cBtn.className = 'mini-btn'; cBtn.textContent = '📋 কপি'; cBtn.onclick = () => { navigator.clipboard.writeText(rawText); cBtn.textContent = '✅'; setTimeout(() => cBtn.textContent = '📋 কপি', 1200); };
       const sBtn = document.createElement('button'); sBtn.className = 'mini-btn'; sBtn.textContent = '🔊 শুনুন'; sBtn.onclick = () => speakOut(rawText, true);
@@ -871,29 +918,26 @@
     function renderChatHistory() {
       const box = document.getElementById('chatBox'); box.innerHTML = ''; const msgs = getCurrentMessages();
       if (!msgs.length) {
-        const div = addMsgBubble(`⚡ **DARK NEXUS AI v12.1**-তে স্বাগতম! (নির্মাতা: **${CREATOR_PROFILE.name}**)\nসব ফিচার, মেয়ে/ছেলেদের কণ্ঠ ও ছবি তৈরি এখন প্রস্তুত!`, 'ai', true);
-        const chips = document.createElement('div'); chips.className = 'quick-chips';
-        [['🎨 AI ছবি তৈরি', '__OPEN_IMGGEN__'],
-         ['🚌 বাস টার্মিনাল গেম', 'আমার জন্য একটি সুন্দর ২ডি টপ-ডাউন Bus Terminal Manager Simulator গেম বানিয়ে দাও।'],
-         ['✨ রেডিমেড আইডিয়া', '__OPEN_IDEAS__']].forEach(([l, p]) => {
-          const b = document.createElement('button'); b.className = 'chip-btn'; b.textContent = l;
-          b.onclick = () => {
-            if (p === '__OPEN_IDEAS__') document.getElementById('ideaModal').classList.add('open');
-            else if (p === '__OPEN_IMGGEN__') document.getElementById('imgGenModal').classList.add('open');
-            else { document.getElementById('chatInput').value = p; sendChat(); }
-          };
-          chips.appendChild(b);
-        });
-        div.parentElement.appendChild(chips); return;
+        box.innerHTML = `<div class="welcome-hero">
+          <div style="font-size:2.4rem;">⚡</div>
+          <h2>কী সাহায্য করতে পারি?</h2>
+          <p class="hint">নির্মাতা: <b>${CREATOR_PROFILE.name}</b> • ChatGPT-স্টাইল চ্যাট ও অটো-APK</p>
+          <div class="quick-chips">
+            <button class="chip-btn" onclick="document.getElementById('imgGenModal').classList.add('open')">🎨 ছবি তৈরি</button>
+            <button class="chip-btn" onclick="document.getElementById('chatInput').value='একটি সুন্দর ২ডি বাস টার্মিনাল গেম বানিয়ে দাও';sendChat()">🚌 গেম বানাও</button>
+            <button class="chip-btn" onclick="document.getElementById('chatInput').value='একটি আধুনিক ওয়েবসাইট বানিয়ে দাও';sendChat()">🌐 ওয়েবসাইট</button>
+            <button class="chip-btn" onclick="navTo('feedback')">📝 মতামত</button>
+          </div>
+        </div>`;
+        return;
       }
       msgs.forEach(m => addMsgBubble(m.content, m.role === 'assistant' ? 'ai' : 'user'));
     }
 
     function buildSystemPrompt() {
-      const cfg = getCfg(), persona = PERSONA_PROMPTS[document.getElementById('personaSelect').value] || PERSONA_PROMPTS.general;
-      const mem = cfg.memory ? `\nUser Notes: ${cfg.memory}` : '';
-      const creatorLock = `\n[PERMANENT CREATOR IDENTITY]: Your ONLY creator/owner is **${CREATOR_PROFILE.name}**. Father: ${CREATOR_PROFILE.father}, Mother: ${CREATOR_PROFILE.mother}, Sister: ${CREATOR_PROFILE.sister}, Address: ${CREATOR_PROFILE.address}, TikTok: ${CREATOR_PROFILE.tiktok}.`;
-      return `${persona}${creatorLock}${mem}\nWhen asked to build an app/website/game, output complete single-file HTML5 inside \`\`\`html ... \`\`\` fences. Phone control tags: [[ACTION:TORCH_ON]], [[ACTION:TORCH_OFF]], [[ACTION:BUBBLE_ON]], [[ACTION:BUBBLE_OFF]], [[ACTION:OPEN_APP|Name]], [[ACTION:SMS|Num|Msg]], [[ACTION:HOME]], [[ACTION:BACK]], [[ACTION:NOTIF]], [[ACTION:SCREENSHOT]], [[ACTION:DIAL|Number]]. Reply in clear Bengali.`;
+      const cfg = getCfg();
+      const creatorLock = `\n[PERMANENT CREATOR]: Your ONLY creator/owner is **${CREATOR_PROFILE.name}** (${CREATOR_PROFILE.address}, TikTok: ${CREATOR_PROFILE.tiktok}).`;
+      return `You are DARK NEXUS AI v13.0.${creatorLock}\nWhen asked to build an app/website/game, output complete single-file HTML5 inside \`\`\`html ... \`\`\` fences. Phone control tags: [[ACTION:TORCH_ON]], [[ACTION:TORCH_OFF]], [[ACTION:BUBBLE_ON]], [[ACTION:OPEN_APP|Name]], [[ACTION:HOME]], [[ACTION:BACK]], [[ACTION:DIAL|Number]]. Reply in clear Bengali.`;
     }
 
     function handleSendOrStop() { if (currentAbortCtrl) { currentAbortCtrl.abort(); currentAbortCtrl = null; document.getElementById('sendBtn').textContent = '➤'; return; } sendChat(); }
@@ -902,6 +946,8 @@
       const inp = document.getElementById('chatInput'), sendBtn = document.getElementById('sendBtn');
       let text = inp.value.trim(); if (!text && !attachments.length) return;
       if (!text) text = 'এটি দেখে বিশ্লেষণ করো।'; inp.value = '';
+      if (!getCurrentMessages().length) document.getElementById('chatBox').innerHTML = '';
+
       const mediaParts = []; let labelPrefix = '';
       attachments.forEach(a => { if (a.type === 'file') text += `\n\n[ফাইল: ${a.name}]\n${a.text}`; else { mediaParts.push({ mime: a.mime, b64: a.b64 }); labelPrefix += `[${a.name}] `; } });
       addMsgBubble(labelPrefix + text, 'user'); attachments = []; renderAttachBar();
@@ -910,7 +956,7 @@
       const loading = addMsgBubble('⚡ ...', 'ai', true), box = document.getElementById('chatBox');
       currentAbortCtrl = new AbortController(); sendBtn.textContent = '⏹️'; let partialText = '';
       try {
-        let finalReply = await callAIStream(msgs, buildSystemPrompt(), mediaParts, document.getElementById('liveSearchChk').checked, currentAbortCtrl.signal, partial => {
+        let finalReply = await callAIStream(msgs, buildSystemPrompt(), mediaParts, currentAbortCtrl.signal, partial => {
           partialText = partial; loading.innerHTML = renderMarkdownSafe(partial); box.scrollTop = box.scrollHeight;
         });
         finalReply = executeAiActions(finalReply); loading.innerHTML = renderMarkdownSafe(finalReply);
@@ -928,7 +974,7 @@
       const loading = addMsgBubble('🔄 আবার লিখছি...', 'ai', true), box = document.getElementById('chatBox'), sendBtn = document.getElementById('sendBtn');
       currentAbortCtrl = new AbortController(); sendBtn.textContent = '⏹️';
       try {
-        let reply = await callAIStream(msgs, buildSystemPrompt(), [], document.getElementById('liveSearchChk').checked, currentAbortCtrl.signal, partial => {
+        let reply = await callAIStream(msgs, buildSystemPrompt(), [], currentAbortCtrl.signal, partial => {
           loading.innerHTML = renderMarkdownSafe(partial); box.scrollTop = box.scrollHeight;
         });
         reply = executeAiActions(reply); loading.innerHTML = renderMarkdownSafe(reply);
@@ -950,7 +996,11 @@
         document.getElementById('previewFrame').srcdoc = out.value;
       } catch (e) { out.value = '❌ ' + e.message; }
     }
-    function downloadBuilderHtml() { const code = document.getElementById('generatedHtml').value.trim(); if (!code) return alert('আগে কোড তৈরি করুন!'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([code], { type: 'text/html' })); a.download = 'dark-nexus-app.html'; a.click(); }
+    function downloadBuilderHtml() {
+      const code = document.getElementById('generatedHtml').value.trim();
+      if (!code) return alert('আগে কোড তৈরি করুন!');
+      downloadTextFileSafe('dark-nexus-app-' + Date.now() + '.html', code, 'text/html');
+    }
     function getProjects() { return JSON.parse(localStorage.getItem('dark_nexus_projects') || '[]'); }
     function saveCurrentProject() {
       const code = document.getElementById('generatedHtml').value.trim(); if (!code) return alert('আগে কোড তৈরি করুন!');
@@ -969,7 +1019,7 @@
         c.appendChild(div);
       });
     }
-    function loadProject(id) { const p = getProjects().find(x => x.id === id); if (!p) return; document.getElementById('generatedHtml').value = p.code; document.getElementById('apkAppName').value = p.name; document.getElementById('previewFrame').srcdoc = p.code; switchTab('builder'); }
+    function loadProject(id) { const p = getProjects().find(x => x.id === id); if (!p) return; document.getElementById('generatedHtml').value = p.code; document.getElementById('apkAppName').value = p.name; document.getElementById('previewFrame').srcdoc = p.code; navTo('builder'); }
     function deleteProject(id) { localStorage.setItem('dark_nexus_projects', JSON.stringify(getProjects().filter(x => x.id !== id))); renderProjects(); }
     function handleIconUpload(e) {
       const file = e.target.files[0]; if (!file) return;
@@ -999,7 +1049,7 @@
       if (sha) payload.sha = sha;
       try { await ghFetch(`/repos/${owner}/${repo}/contents/${filePath}`, token, 'PUT', payload); }
       catch (e) {
-        if (filePath.includes('.github/workflows') && /not found|403/i.test(e.message)) throw new Error('GitHub Token-এ "workflow" পারমিশন নেই! repo এবং workflow দুটোই টিক দিয়ে নতুন Token নিন।');
+        if (filePath.includes('.github/workflows') && /not found|403/i.test(e.message)) throw new Error('GitHub Token-এ "workflow" পারমিশন নেই!');
         throw new Error(`আপলোড ব্যর্থ (${filePath}): ${e.message}`);
       }
     }
@@ -1017,9 +1067,9 @@
     }
 
     async function buildGodotApkOnGitHub() {
-      const cfg = getCfg(), token = cfg.ghToken, repo = (cfg.ghGodotRepo || 'dark-nexus-godot-game').toLowerCase().replace(/[^a-z0-9-_]/g, '-');
+      const cfg = getCfg(), token = cfg.ghToken, repo = 'dark-nexus-godot-game';
       const status = document.getElementById('godotApkStatus'), dl = document.getElementById('godotDownloadArea'); dl.innerHTML = '';
-      if (!token) { alert('আগে ⚙️ সেটিংসে GitHub Token সেভ করুন!'); switchTab('settings'); return; }
+      if (!token) { alert('আগে সেটিংসে GitHub Token সেভ করুন!'); navTo('settings'); return; }
       const gd = document.getElementById('godotGdCode').value.trim(), tscn = document.getElementById('godotTscnCode').value.trim();
       if (!gd || !tscn) return alert('আগে Godot 4 প্রজেক্ট তৈরি করুন!');
       try {
@@ -1030,7 +1080,7 @@
         const godotYml = `name: Build Godot 4 APK\non:\n  push:\n    branches: [ main, master ]\npermissions:\n  contents: write\njobs:\n  export:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Setup Keystore\n        run: |\n          mkdir -p ~/.android\n          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore ~/.android/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 || true\n      - name: Install Godot 4.3\n        run: |\n          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip\n          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz\n          unzip -q Godot_v4.3-stable_linux.x86_64.zip\n          mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot\n          chmod +x /usr/local/bin/godot\n          mkdir -p ~/.local/share/godot/export_templates/4.3.stable\n          unzip -q Godot_v4.3-stable_export_templates.tpz\n          mv templates/* ~/.local/share/godot/export_templates/4.3.stable/\n      - name: Export APK\n        run: |\n          godot --headless --import || true\n          godot --headless --export-debug "Android" game.apk\n      - uses: softprops/action-gh-release@v2\n        with:\n          tag_name: godot-v1.0.\x24{{ github.run_number }}\n          name: Godot APK v1.0.\x24{{ github.run_number }}\n          files: game.apk\n`;
         const files = [['project.godot', projectGodot], ['main.gd', gd], ['main.tscn', tscn], ['export_presets.cfg', exportPresets], ['.github/workflows/godot-apk.yml', godotYml]];
         for (let i = 0; i < files.length; i++) { status.textContent = `⏳ আপলোড (${i + 1}/${files.length}): ${files[i][0]}`; await pushFile(owner, repo, token, files[i][0], files[i][1]); }
-        status.textContent = '⏳ Godot 4 ক্লাউডে বিল্ড হচ্ছে (৩–৫ মিনিট)...'; await new Promise(r => setTimeout(r, 8000));
+        status.textContent = '⏳ Godot 4 ক্লাউডে বিল্ড হচ্ছে...'; await new Promise(r => setTimeout(r, 8000));
         for (let a = 0; a < 40; a++) {
           const run = (await ghFetch(`/repos/${owner}/${repo}/actions/runs?per_page=1`, token)).workflow_runs?.[0];
           if (run) {
@@ -1065,13 +1115,14 @@
 
     async function runGitHubAndroidBuild(htmlAsset, appName, rawPkg, onStatus, onDone) {
       const cfg = getCfg(), token = cfg.ghToken, repo = (cfg.ghRepo || 'dark-nexus-android-app').toLowerCase().replace(/[^a-z0-9-_]/g, '-');
-      if (!token) { alert('আগে ⚙️ সেটিংসে GitHub Token সেভ করুন!'); switchTab('settings'); return; }
+      if (!token) { alert('আগে সেটিংসে GitHub Token সেভ করুন!'); navTo('settings'); return; }
       try {
         onStatus('⏳ GitHub যাচাই হচ্ছে...'); const owner = (await ghFetch('/user', token)).login;
         try { await ghFetch(`/repos/${owner}/${repo}`, token); } catch (_) { onStatus(`⏳ নতুন রিপো (${repo}) তৈরি হচ্ছে...`); await ghFetch('/user/repos', token, 'POST', { name: repo, private: false, auto_init: true }); await new Promise(r => setTimeout(r, 3000)); }
 
         const bcUrl = `https://raw.githubusercontent.com/${owner}/${repo}/main/announcement.json`;
         htmlAsset = htmlAsset.replace("const DEFAULT_BROADCAST_URL = '';", `const DEFAULT_BROADCAST_URL = '${bcUrl}';`);
+        if (cfg.web3Key) htmlAsset = htmlAsset.replace("const DEFAULT_WEB3FORMS_KEY = '';", `const DEFAULT_WEB3FORMS_KEY = '${cfg.web3Key}';`);
 
         let pkgSuffix = rawPkg.toLowerCase().replace(/[^a-z0-9]/g, '') || 'mynexusapp';
         if (/^[0-9]/.test(pkgSuffix)) pkgSuffix = 'app' + pkgSuffix;
@@ -1080,7 +1131,7 @@
               pBubble = document.getElementById('permBubble').checked, pAccess = document.getElementById('permAccess').checked,
               pSms = document.getElementById('permSms').checked, pCam = document.getElementById('permCam').checked;
 
-        let permsXml = '    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />\n    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />\n';
+        let permsXml = '    <uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />\n    <uses-permission android:name="android.permission.READ_CONTACTS" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />\n    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />\n';
         if (pMic) permsXml += '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n';
         if (pOverlay || pBubble) permsXml += '    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />\n';
         if (pSms) permsXml += '    <uses-permission android:name="android.permission.READ_SMS" />\n    <uses-permission android:name="android.permission.SEND_SMS" />\n';
@@ -1095,7 +1146,8 @@
         const mainActivityJava = `package ${fullPkg};
 import android.Manifest; import android.app.Activity; import android.content.*; import android.content.pm.*;
 import android.database.Cursor; import android.hardware.camera2.CameraManager; import android.media.AudioManager; import android.net.Uri; import android.os.*;
-import android.provider.*; import android.speech.*; import android.speech.tts.*; import android.telephony.SmsManager; import android.webkit.*; import android.widget.Toast; import java.util.*;
+import android.provider.*; import android.speech.*; import android.speech.tts.*; import android.telephony.SmsManager;
+import android.util.Base64; import android.webkit.*; import android.widget.Toast; import java.io.*; import java.util.*;
 
 public class MainActivity extends Activity {
     public static MainActivity activeInstance;
@@ -1115,29 +1167,29 @@ public class MainActivity extends Activity {
             @Override public void onEndOfSpeech() { setMediaMode(); }
             @Override public void onPartialResults(Bundle b) {}
             @Override public void onEvent(int t, Bundle b) {}
-            @Override public void onError(int e) { setMediaMode(); runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceError && window.onNativeVoiceError()", null); webView.evaluateJavascript("window.onMayaTurboError && window.onMayaTurboError(" + e + ")", null); }); }
+            @Override public void onError(int e) { setMediaMode(); runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceError && window.onNativeVoiceError()", null); }); }
             @Override public void onResults(Bundle r) {
                 setMediaMode(); ArrayList<String> m = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (m != null && !m.isEmpty()) {
                     String safe = m.get(0).replace("\\\\", "\\\\\\\\").replace("'", "\\\\'");
-                    runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceResult && window.onNativeVoiceResult('" + safe + "')", null); webView.evaluateJavascript("window.onMayaTurboVoice && window.onMayaTurboVoice('" + safe + "')", null); });
+                    runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceResult && window.onNativeVoiceResult('" + safe + "')", null); });
                 }
             }
         });
         webView = new WebView(this); WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false); ws.setAllowFileAccess(true); ws.setAllowContentAccess(true);
         webView.setWebViewClient(new WebViewClient());
+        webView.setDownloadListener((url, ua, cd, mime, len) -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest r) { runOnUiThread(() -> r.grant(r.getResources())); }
             @Override public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = cb;
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*", "text/*"});
-                try { startActivityForResult(Intent.createChooser(intent, "ফাইল বেছে নিন"), 303); }
-                catch (Exception e) { filePathCallback = null; return false; }
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT); intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*"); intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*", "text/*"});
+                try { startActivityForResult(Intent.createChooser(intent, "ফাইল বেছে নিন"), 303); } catch (Exception e) { filePathCallback = null; return false; }
                 return true;
             }
         });
@@ -1146,6 +1198,25 @@ public class MainActivity extends Activity {
     }
     public void speakNotification(String msg) { runOnUiThread(() -> { if (tts != null) tts.speak(msg, TextToSpeech.QUEUE_ADD, null, "notif1"); }); }
     private void setMediaMode() { AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE); if (am != null) { am.setMode(AudioManager.MODE_NORMAL); am.setSpeakerphoneOn(true); } }
+    private void writeBytesToDownloads(String fileName, byte[] bytes, String mimeType) {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                cv.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) { try (OutputStream os = getContentResolver().openOutputStream(uri)) { os.write(bytes); } }
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dir.exists()) dir.mkdirs();
+                try (FileOutputStream fos = new FileOutputStream(new File(dir, fileName))) { fos.write(bytes); }
+            }
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "✅ Downloads-এ সেভ হয়েছে: " + fileName, Toast.LENGTH_LONG).show());
+        } catch (Exception e) {
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "❌ সেভ ব্যর্থ: " + e.getMessage(), Toast.LENGTH_LONG).show());
+        }
+    }
     private void requestAllPerms() {
         ArrayList<String> list = new ArrayList<>();
         String[] wanted = { Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA, Manifest.permission.READ_CONTACTS, Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS };
@@ -1168,22 +1239,24 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, res, data);
         if (req == 303 && filePathCallback != null) {
             Uri[] result = (res == RESULT_OK && data != null && data.getData() != null) ? new Uri[]{ data.getData() } : null;
-            filePathCallback.onReceiveValue(result);
-            filePathCallback = null;
+            filePathCallback.onReceiveValue(result); filePathCallback = null;
         }
     }
     @Override protected void onDestroy() { super.onDestroy(); activeInstance = null; if (sr != null) sr.destroy(); if (tts != null) tts.shutdown(); }
     public class AndroidBridge {
+        @JavascriptInterface public void saveTextToDownloads(String fileName, String content, String mimeType) {
+            writeBytesToDownloads(fileName, content.getBytes(java.nio.charset.StandardCharsets.UTF_8), mimeType);
+        }
+        @JavascriptInterface public void saveBase64ToDownloads(String fileName, String b64, String mimeType) {
+            writeBytesToDownloads(fileName, Base64.decode(b64, Base64.DEFAULT), mimeType);
+        }
         @JavascriptInterface public void toast(String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
         @JavascriptInterface public void setReadNotifs(boolean on) { readNotifsEnabled = on; }
         @JavascriptInterface public void openNotifListenerSettings() { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
         @JavascriptInterface public void setMediaAudioMode() { runOnUiThread(() -> setMediaMode()); }
-        @JavascriptInterface public void requestAllPermsNow() { runOnUiThread(() -> requestAllPerms()); }
-        @JavascriptInterface public void requestIgnoreBattery() { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public void speakGender(String txt, String gender) {
             if (tts == null) return;
-            tts.setLanguage(new Locale("bn", "BD"));
-            boolean isMale = "male".equalsIgnoreCase(gender);
+            tts.setLanguage(new Locale("bn", "BD")); boolean isMale = "male".equalsIgnoreCase(gender);
             try {
                 for (Voice v : tts.getVoices()) {
                     if (v.getLocale().getLanguage().equals("bn")) {
@@ -1193,8 +1266,7 @@ public class MainActivity extends Activity {
                     }
                 }
             } catch (Exception ignored) {}
-            tts.setPitch(isMale ? 0.88f : 1.12f);
-            tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "tts_g");
+            tts.setPitch(isMale ? 0.88f : 1.12f); tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "tts_g");
         }
         @JavascriptInterface public void speakText(String txt, String lang) { speakGender(txt, "female"); }
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
@@ -1202,17 +1274,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void goHome() { Intent home = new Intent(Intent.ACTION_MAIN); home.addCategory(Intent.CATEGORY_HOME); home.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(home); }
         @JavascriptInterface public void startCallService() { Intent i = new Intent(MainActivity.this, CallForegroundService.class); if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i); if (Settings.canDrawOverlays(MainActivity.this)) startService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
         @JavascriptInterface public void stopCallService() { stopService(new Intent(MainActivity.this, CallForegroundService.class)); stopService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
-        @JavascriptInterface public void updateBubbleState(String mode) { if (FloatingBubbleService.instance != null) FloatingBubbleService.instance.setOrbColor(mode); }
         @JavascriptInterface public void requestOverlay() { if (!Settings.canDrawOverlays(MainActivity.this)) startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public void startBubble() { if (!Settings.canDrawOverlays(MainActivity.this)) requestOverlay(); else startService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
-        @JavascriptInterface public void stopBubble() { stopService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
         @JavascriptInterface public void openAccessibility() { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         @JavascriptInterface public void doGlobalAction(int code) { if (AssistantAccessibilityService.instance != null) AssistantAccessibilityService.instance.runGlobal(code); else openAccessibility(); }
-        @JavascriptInterface public String getScreenText() { if (AssistantAccessibilityService.instance != null) return AssistantAccessibilityService.instance.readScreen(); openAccessibility(); return "Enable Accessibility Service."; }
-        @JavascriptInterface public boolean clickByText(String text) { if (AssistantAccessibilityService.instance != null) return AssistantAccessibilityService.instance.clickByText(text); openAccessibility(); return false; }
         @JavascriptInterface public void dialPhone(String num) { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + num))); }
         @JavascriptInterface public void callContact(String name) { String num = findPhone(name); if (num != null) startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + num))); else toast("Contact not found: " + name); }
-        @JavascriptInterface public void sendSms(String phone, String msg) { SmsManager.getDefault().sendTextMessage(phone, null, msg, null, null); toast("SMS Sent!"); }
         @JavascriptInterface public void toggleFlashlight(boolean on) { try { CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE); cm.setTorchMode(cm.getCameraIdList()[0], on); } catch (Exception ignored) {} }
         @JavascriptInterface public void launchAppByName(String rawName) {
             String q = rawName.toLowerCase().trim();
@@ -1228,8 +1295,8 @@ public class MainActivity extends Activity {
 
         const notifListenerJava = `package ${fullPkg};\nimport android.os.Bundle;\nimport android.service.notification.NotificationListenerService;\nimport android.service.notification.StatusBarNotification;\npublic class NexusNotificationListener extends NotificationListenerService {\n    @Override public void onNotificationPosted(StatusBarNotification sbn) {\n        if (!MainActivity.readNotifsEnabled || sbn == null) return;\n        if (sbn.getPackageName().equals(getPackageName())) return;\n        Bundle extras = sbn.getNotification().extras;\n        if (extras == null) return;\n        CharSequence t = extras.getCharSequence("android.title"), txt = extras.getCharSequence("android.text");\n        String title = t != null ? t.toString() : "", body = txt != null ? txt.toString() : "";\n        if (title.isEmpty() && body.isEmpty()) return;\n        if (MainActivity.activeInstance != null) MainActivity.activeInstance.speakNotification("নতুন নোটিফিকেশন: " + title + "। " + body);\n    }\n}`;
         const callServiceJava = `package ${fullPkg};\nimport android.app.*; import android.content.Intent; import android.os.*;\npublic class CallForegroundService extends Service {\n    @Override public IBinder onBind(Intent i) { return null; }\n    @Override public int onStartCommand(Intent intent, int flags, int startId) {\n        if (Build.VERSION.SDK_INT >= 26) {\n            NotificationChannel ch = new NotificationChannel("maya_call", "Live Call", NotificationManager.IMPORTANCE_LOW);\n            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);\n            Notification n = new Notification.Builder(this, "maya_call").setContentTitle("লাইভ কল চলছে").setContentText("ব্যাকগ্রাউন্ডে শুনছে...").setSmallIcon(android.R.drawable.ic_btn_speak_now).build();\n            startForeground(1001, n);\n        } return START_STICKY;\n    }\n}`;
-        const bubbleJava = `package ${fullPkg};\nimport android.app.Service; import android.content.Intent; import android.graphics.*; import android.graphics.drawable.GradientDrawable;\nimport android.os.*; import android.view.*; import android.widget.TextView;\npublic class FloatingBubbleService extends Service {\n    public static FloatingBubbleService instance; private WindowManager wm; private TextView bubble; private WindowManager.LayoutParams params; private GradientDrawable bg;\n    private Handler animHandler = new Handler(Looper.getMainLooper()); private int pulseIdx = 0;\n    private final int[] ELECTRIC = { Color.parseColor("#00F5FF"), Color.parseColor("#EC4899"), Color.parseColor("#FACC15"), Color.parseColor("#8B5CF6") };\n    @Override public IBinder onBind(Intent i) { return null; }\n    @Override public void onCreate() {\n        super.onCreate(); instance = this; wm = (WindowManager) getSystemService(WINDOW_SERVICE);\n        bubble = new TextView(this); bubble.setText("⚡"); bubble.setTextSize(22); bubble.setGravity(Gravity.CENTER); bubble.setAlpha(0.75f);\n        bg = new GradientDrawable(); bg.setShape(GradientDrawable.OVAL); bg.setColor(Color.parseColor("#66EC4899")); bg.setStroke(5, ELECTRIC[0]); bubble.setBackground(bg);\n        int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;\n        params = new WindowManager.LayoutParams(120, 120, type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);\n        params.gravity = Gravity.TOP | Gravity.START; params.x = 40; params.y = 280;\n        bubble.setOnTouchListener(new View.OnTouchListener() {\n            int initX, initY; float touchX, touchY;\n            @Override public boolean onTouch(View v, MotionEvent e) {\n                if (e.getAction() == MotionEvent.ACTION_DOWN) { initX = params.x; initY = params.y; touchX = e.getRawX(); touchY = e.getRawY(); return true; }\n                if (e.getAction() == MotionEvent.ACTION_MOVE) { params.x = initX + (int)(e.getRawX() - touchX); params.y = initY + (int)(e.getRawY() - touchY); wm.updateViewLayout(bubble, params); return true; }\n                if (e.getAction() == MotionEvent.ACTION_UP && Math.abs(e.getRawX() - touchX) < 12 && Math.abs(e.getRawY() - touchY) < 12) { Intent i = new Intent(FloatingBubbleService.this, MainActivity.class); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP); startActivity(i); return true; } return false;\n            }\n        }); wm.addView(bubble, params);\n        animHandler.postDelayed(new Runnable() { @Override public void run() { if (bg != null && bubble != null) { pulseIdx = (pulseIdx + 1) % ELECTRIC.length; bg.setStroke(pulseIdx % 2 == 0 ? 7 : 4, ELECTRIC[pulseIdx]); bubble.invalidate(); animHandler.postDelayed(this, 260); } } }, 260);\n    }\n    public void setOrbColor(String mode) { if (bg == null || bubble == null) return; bubble.post(() -> { if ("listening".equals(mode)) bg.setColor(Color.parseColor("#6610B981")); else if ("speaking".equals(mode)) bg.setColor(Color.parseColor("#66EC4899")); else bg.setColor(Color.parseColor("#558B5CF6")); }); }\n    @Override public void onDestroy() { super.onDestroy(); instance = null; animHandler.removeCallbacksAndMessages(null); if (bubble != null && wm != null) wm.removeView(bubble); }\n}`;
-        const accessJava = `package ${fullPkg};\nimport android.accessibilityservice.AccessibilityService; import android.os.Build; import android.view.accessibility.*;\npublic class AssistantAccessibilityService extends AccessibilityService {\n    public static AssistantAccessibilityService instance;\n    @Override public void onServiceConnected() { instance = this; }\n    @Override public void onAccessibilityEvent(AccessibilityEvent e) {}\n    @Override public void onInterrupt() {}\n    public void runGlobal(int code) { if (code == 9 && Build.VERSION.SDK_INT < 28) return; performGlobalAction(code); }\n    public String readScreen() { AccessibilityNodeInfo r = getRootInActiveWindow(); if (r == null) return "No screen"; StringBuilder sb = new StringBuilder(); collect(r, sb); return sb.toString(); }\n    private void collect(AccessibilityNodeInfo n, StringBuilder sb) { if (n == null || sb.length() > 1500) return; if (n.getText() != null) sb.append(n.getText()).append(" | "); else if (n.getContentDescription() != null) sb.append(n.getContentDescription()).append(" | "); for (int i = 0; i < n.getChildCount(); i++) collect(n.getChild(i), sb); }\n    public boolean clickByText(String t) { AccessibilityNodeInfo r = getRootInActiveWindow(); return r != null && clickMatch(r, t.toLowerCase()); }\n    private boolean clickMatch(AccessibilityNodeInfo n, String q) { if (n == null) return false; CharSequence t = n.getText(), d = n.getContentDescription(); if ((t != null && t.toString().toLowerCase().contains(q)) || (d != null && d.toString().toLowerCase().contains(q))) { AccessibilityNodeInfo tg = n; while (tg != null && !tg.isClickable()) tg = tg.getParent(); if (tg != null) return tg.performAction(AccessibilityNodeInfo.ACTION_CLICK); } for (int i = 0; i < n.getChildCount(); i++) if (clickMatch(n.getChild(i), q)) return true; return false; }\n}`;
+        const bubbleJava = `package ${fullPkg};\nimport android.app.Service; import android.content.Intent; import android.graphics.*; import android.graphics.drawable.GradientDrawable;\nimport android.os.*; import android.view.*; import android.widget.TextView;\npublic class FloatingBubbleService extends Service {\n    public static FloatingBubbleService instance; private WindowManager wm; private TextView bubble; private WindowManager.LayoutParams params; private GradientDrawable bg;\n    private Handler animHandler = new Handler(Looper.getMainLooper()); private int pulseIdx = 0;\n    private final int[] ELECTRIC = { Color.parseColor("#00F5FF"), Color.parseColor("#EC4899"), Color.parseColor("#FACC15"), Color.parseColor("#8B5CF6") };\n    @Override public IBinder onBind(Intent i) { return null; }\n    @Override public void onCreate() {\n        super.onCreate(); instance = this; wm = (WindowManager) getSystemService(WINDOW_SERVICE);\n        bubble = new TextView(this); bubble.setText("⚡"); bubble.setTextSize(22); bubble.setGravity(Gravity.CENTER); bubble.setAlpha(0.75f);\n        bg = new GradientDrawable(); bg.setShape(GradientDrawable.OVAL); bg.setColor(Color.parseColor("#66EC4899")); bg.setStroke(5, ELECTRIC[0]); bubble.setBackground(bg);\n        int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;\n        params = new WindowManager.LayoutParams(120, 120, type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);\n        params.gravity = Gravity.TOP | Gravity.START; params.x = 40; params.y = 280;\n        bubble.setOnTouchListener(new View.OnTouchListener() {\n            int initX, initY; float touchX, touchY;\n            @Override public boolean onTouch(View v, MotionEvent e) {\n                if (e.getAction() == MotionEvent.ACTION_DOWN) { initX = params.x; initY = params.y; touchX = e.getRawX(); touchY = e.getRawY(); return true; }\n                if (e.getAction() == MotionEvent.ACTION_MOVE) { params.x = initX + (int)(e.getRawX() - touchX); params.y = initY + (int)(e.getRawY() - touchY); wm.updateViewLayout(bubble, params); return true; }\n                if (e.getAction() == MotionEvent.ACTION_UP && Math.abs(e.getRawX() - touchX) < 12 && Math.abs(e.getRawY() - touchY) < 12) { Intent i = new Intent(FloatingBubbleService.this, MainActivity.class); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP); startActivity(i); return true; } return false;\n            }\n        }); wm.addView(bubble, params);\n        animHandler.postDelayed(new Runnable() { @Override public void run() { if (bg != null && bubble != null) { pulseIdx = (pulseIdx + 1) % ELECTRIC.length; bg.setStroke(pulseIdx % 2 == 0 ? 7 : 4, ELECTRIC[pulseIdx]); bubble.invalidate(); animHandler.postDelayed(this, 260); } } }, 260);\n    }\n    @Override public void onDestroy() { super.onDestroy(); instance = null; animHandler.removeCallbacksAndMessages(null); if (bubble != null && wm != null) wm.removeView(bubble); }\n}`;
+        const accessJava = `package ${fullPkg};\nimport android.accessibilityservice.AccessibilityService; import android.os.Build; import android.view.accessibility.*;\npublic class AssistantAccessibilityService extends AccessibilityService {\n    public static AssistantAccessibilityService instance;\n    @Override public void onServiceConnected() { instance = this; }\n    @Override public void onAccessibilityEvent(AccessibilityEvent e) {}\n    @Override public void onInterrupt() {}\n    public void runGlobal(int code) { if (code == 9 && Build.VERSION.SDK_INT < 28) return; performGlobalAction(code); }\n}`;
         const accessXml = `<?xml version="1.0" encoding="utf-8"?>\n<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android" android:accessibilityEventTypes="typeAllMask" android:accessibilityFeedbackType="feedbackGeneric" android:notificationTimeout="100" android:canRetrieveWindowContent="true" />`;
 
         const settingsGradle = `pluginManagement {\n    repositories { google(); mavenCentral(); gradlePluginPortal() }\n}\ndependencyResolutionManagement {\n    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n    repositories { google(); mavenCentral() }\n}\nrootProject.name = "MyApp"\ninclude ':app'`;
