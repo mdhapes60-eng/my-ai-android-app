@@ -1,7 +1,7 @@
 package com.aistudio.darknexusnayem;
 import android.Manifest; import android.app.Activity; import android.content.*; import android.content.pm.*;
 import android.database.Cursor; import android.hardware.camera2.CameraManager; import android.media.AudioManager; import android.net.Uri; import android.os.*;
-import android.provider.*; import android.speech.*; import android.speech.tts.TextToSpeech; import android.telephony.SmsManager; import android.webkit.*; import android.widget.Toast; import java.util.*;
+import android.provider.*; import android.speech.*; import android.speech.tts.*; import android.telephony.SmsManager; import android.webkit.*; import android.widget.Toast; import java.util.*;
 
 public class MainActivity extends Activity {
     public static MainActivity activeInstance;
@@ -11,7 +11,7 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState); activeInstance = this;
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
-        tts = new TextToSpeech(this, s -> { if (s == TextToSpeech.SUCCESS) { tts.setLanguage(new Locale("bn", "BD")); tts.setPitch(1.25f); } });
+        tts = new TextToSpeech(this, s -> { if (s == TextToSpeech.SUCCESS) tts.setLanguage(new Locale("bn", "BD")); });
         sr = SpeechRecognizer.createSpeechRecognizer(this);
         sr.setRecognitionListener(new RecognitionListener() {
             @Override public void onReadyForSpeech(Bundle b) {}
@@ -23,8 +23,7 @@ public class MainActivity extends Activity {
             @Override public void onEvent(int t, Bundle b) {}
             @Override public void onError(int e) { setMediaMode(); runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceError && window.onNativeVoiceError()", null); webView.evaluateJavascript("window.onMayaTurboError && window.onMayaTurboError(" + e + ")", null); }); }
             @Override public void onResults(Bundle r) {
-                setMediaMode();
-                ArrayList<String> m = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                setMediaMode(); ArrayList<String> m = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (m != null && !m.isEmpty()) {
                     String safe = m.get(0).replace("\\", "\\\\").replace("'", "\\'");
                     runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceResult && window.onNativeVoiceResult('" + safe + "')", null); webView.evaluateJavascript("window.onMayaTurboVoice && window.onMayaTurboVoice('" + safe + "')", null); });
@@ -32,11 +31,21 @@ public class MainActivity extends Activity {
             }
         });
         webView = new WebView(this); WebSettings ws = webView.getSettings();
-        ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false); ws.setAllowFileAccess(true);
+        ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false); ws.setAllowFileAccess(true); ws.setAllowContentAccess(true);
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest r) { runOnUiThread(() -> r.grant(r.getResources())); }
-            @Override public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> cb, FileChooserParams p) { filePathCallback = cb; startActivityForResult(p.createIntent(), 303); return true; }
+            @Override public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = cb;
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*", "text/*"});
+                try { startActivityForResult(Intent.createChooser(intent, "ফাইল বেছে নিন"), 303); }
+                catch (Exception e) { filePathCallback = null; return false; }
+                return true;
+            }
         });
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge"); setContentView(webView);
         requestAllPerms(); webView.loadUrl("file:///android_asset/index.html");
@@ -47,7 +56,11 @@ public class MainActivity extends Activity {
         ArrayList<String> list = new ArrayList<>();
         String[] wanted = { Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA, Manifest.permission.READ_CONTACTS, Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS };
         for (String p : wanted) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) list.add(p);
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) list.add(Manifest.permission.POST_NOTIFICATIONS);
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) list.add(Manifest.permission.POST_NOTIFICATIONS);
+            if (checkSelfPermission(Manifest.permission.READ_MEDIA_IMAGES) != PackageManager.PERMISSION_GRANTED) list.add(Manifest.permission.READ_MEDIA_IMAGES);
+            if (checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) list.add(Manifest.permission.READ_MEDIA_VIDEO);
+        } else if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) list.add(Manifest.permission.READ_EXTERNAL_STORAGE);
         if (!list.isEmpty()) requestPermissions(list.toArray(new String[0]), 101);
     }
     private String findPhone(String name) {
@@ -57,7 +70,14 @@ public class MainActivity extends Activity {
         while (cur.moveToNext()) { String dn = cur.getString(0), num = cur.getString(1); if (dn != null && dn.toLowerCase().contains(name.toLowerCase())) { cur.close(); return num; } }
         cur.close(); return null;
     }
-    @Override protected void onActivityResult(int req, int res, Intent data) { super.onActivityResult(req, res, data); if (req == 303 && filePathCallback != null) { filePathCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data)); filePathCallback = null; } }
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == 303 && filePathCallback != null) {
+            Uri[] result = (res == RESULT_OK && data != null && data.getData() != null) ? new Uri[]{ data.getData() } : null;
+            filePathCallback.onReceiveValue(result);
+            filePathCallback = null;
+        }
+    }
     @Override protected void onDestroy() { super.onDestroy(); activeInstance = null; if (sr != null) sr.destroy(); if (tts != null) tts.shutdown(); }
     public class AndroidBridge {
         @JavascriptInterface public void toast(String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
@@ -66,7 +86,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void setMediaAudioMode() { runOnUiThread(() -> setMediaMode()); }
         @JavascriptInterface public void requestAllPermsNow() { runOnUiThread(() -> requestAllPerms()); }
         @JavascriptInterface public void requestIgnoreBattery() { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); }
-        @JavascriptInterface public void speakText(String txt, String lang) { if (tts != null) { tts.setLanguage(lang != null && lang.startsWith("en") ? Locale.US : new Locale("bn", "BD")); tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "tts1"); } }
+        @JavascriptInterface public void speakGender(String txt, String gender) {
+            if (tts == null) return;
+            tts.setLanguage(new Locale("bn", "BD"));
+            boolean isMale = "male".equalsIgnoreCase(gender);
+            try {
+                for (Voice v : tts.getVoices()) {
+                    if (v.getLocale().getLanguage().equals("bn")) {
+                        String vn = v.getName().toLowerCase();
+                        if (isMale && (vn.contains("bdb") || vn.contains("male") || vn.contains("-m"))) { tts.setVoice(v); break; }
+                        if (!isMale && (vn.contains("ban") || vn.contains("female") || vn.contains("-f"))) { tts.setVoice(v); break; }
+                    }
+                }
+            } catch (Exception ignored) {}
+            tts.setPitch(isMale ? 0.88f : 1.12f);
+            tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "tts_g");
+        }
+        @JavascriptInterface public void speakText(String txt, String lang) { speakGender(txt, "female"); }
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
         @JavascriptInterface public void startVoiceInput(String lang) { runOnUiThread(() -> { try { sr.cancel(); } catch (Exception ignored) {} Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH); i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang != null ? lang : "bn-BD"); i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "bn-BD"); i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 550L); sr.startListening(i); }); }
         @JavascriptInterface public void goHome() { Intent home = new Intent(Intent.ACTION_MAIN); home.addCategory(Intent.CATEGORY_HOME); home.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(home); }
