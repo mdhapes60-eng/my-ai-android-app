@@ -23,6 +23,5 @@ public class FloatingBubbleService extends Service {
         }); wm.addView(bubble, params);
         animHandler.postDelayed(new Runnable() { @Override public void run() { if (bg != null && bubble != null) { pulseIdx = (pulseIdx + 1) % ELECTRIC.length; bg.setStroke(pulseIdx % 2 == 0 ? 7 : 4, ELECTRIC[pulseIdx]); bubble.invalidate(); animHandler.postDelayed(this, 260); } } }, 260);
     }
-    public void setOrbColor(String mode) { if (bg == null || bubble == null) return; bubble.post(() -> { if ("listening".equals(mode)) bg.setColor(Color.parseColor("#6610B981")); else if ("speaking".equals(mode)) bg.setColor(Color.parseColor("#66EC4899")); else bg.setColor(Color.parseColor("#558B5CF6")); }); }
     @Override public void onDestroy() { super.onDestroy(); instance = null; animHandler.removeCallbacksAndMessages(null); if (bubble != null && wm != null) wm.removeView(bubble); }
 }
