@@ -1,7 +1,8 @@
 package com.aistudio.darknexusnayem;
 import android.Manifest; import android.app.Activity; import android.content.*; import android.content.pm.*;
 import android.database.Cursor; import android.hardware.camera2.CameraManager; import android.media.AudioManager; import android.net.Uri; import android.os.*;
-import android.provider.*; import android.speech.*; import android.speech.tts.*; import android.telephony.SmsManager; import android.webkit.*; import android.widget.Toast; import java.util.*;
+import android.provider.*; import android.speech.*; import android.speech.tts.*; import android.telephony.SmsManager;
+import android.util.Base64; import android.webkit.*; import android.widget.Toast; import java.io.*; import java.util.*;
 
 public class MainActivity extends Activity {
     public static MainActivity activeInstance;
@@ -21,29 +22,29 @@ public class MainActivity extends Activity {
             @Override public void onEndOfSpeech() { setMediaMode(); }
             @Override public void onPartialResults(Bundle b) {}
             @Override public void onEvent(int t, Bundle b) {}
-            @Override public void onError(int e) { setMediaMode(); runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceError && window.onNativeVoiceError()", null); webView.evaluateJavascript("window.onMayaTurboError && window.onMayaTurboError(" + e + ")", null); }); }
+            @Override public void onError(int e) { setMediaMode(); runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceError && window.onNativeVoiceError()", null); }); }
             @Override public void onResults(Bundle r) {
                 setMediaMode(); ArrayList<String> m = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (m != null && !m.isEmpty()) {
                     String safe = m.get(0).replace("\\", "\\\\").replace("'", "\\'");
-                    runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceResult && window.onNativeVoiceResult('" + safe + "')", null); webView.evaluateJavascript("window.onMayaTurboVoice && window.onMayaTurboVoice('" + safe + "')", null); });
+                    runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceResult && window.onNativeVoiceResult('" + safe + "')", null); });
                 }
             }
         });
         webView = new WebView(this); WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false); ws.setAllowFileAccess(true); ws.setAllowContentAccess(true);
         webView.setWebViewClient(new WebViewClient());
+        webView.setDownloadListener((url, ua, cd, mime, len) -> {
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+        });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest r) { runOnUiThread(() -> r.grant(r.getResources())); }
             @Override public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = cb;
-                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("*/*");
-                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*", "text/*"});
-                try { startActivityForResult(Intent.createChooser(intent, "ফাইল বেছে নিন"), 303); }
-                catch (Exception e) { filePathCallback = null; return false; }
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT); intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*"); intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*", "text/*"});
+                try { startActivityForResult(Intent.createChooser(intent, "ফাইল বেছে নিন"), 303); } catch (Exception e) { filePathCallback = null; return false; }
                 return true;
             }
         });
@@ -52,6 +53,25 @@ public class MainActivity extends Activity {
     }
     public void speakNotification(String msg) { runOnUiThread(() -> { if (tts != null) tts.speak(msg, TextToSpeech.QUEUE_ADD, null, "notif1"); }); }
     private void setMediaMode() { AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE); if (am != null) { am.setMode(AudioManager.MODE_NORMAL); am.setSpeakerphoneOn(true); } }
+    private void writeBytesToDownloads(String fileName, byte[] bytes, String mimeType) {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                cv.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                if (uri != null) { try (OutputStream os = getContentResolver().openOutputStream(uri)) { os.write(bytes); } }
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dir.exists()) dir.mkdirs();
+                try (FileOutputStream fos = new FileOutputStream(new File(dir, fileName))) { fos.write(bytes); }
+            }
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "✅ Downloads-এ সেভ হয়েছে: " + fileName, Toast.LENGTH_LONG).show());
+        } catch (Exception e) {
+            runOnUiThread(() -> Toast.makeText(MainActivity.this, "❌ সেভ ব্যর্থ: " + e.getMessage(), Toast.LENGTH_LONG).show());
+        }
+    }
     private void requestAllPerms() {
         ArrayList<String> list = new ArrayList<>();
         String[] wanted = { Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA, Manifest.permission.READ_CONTACTS, Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS };
@@ -74,22 +94,24 @@ public class MainActivity extends Activity {
         super.onActivityResult(req, res, data);
         if (req == 303 && filePathCallback != null) {
             Uri[] result = (res == RESULT_OK && data != null && data.getData() != null) ? new Uri[]{ data.getData() } : null;
-            filePathCallback.onReceiveValue(result);
-            filePathCallback = null;
+            filePathCallback.onReceiveValue(result); filePathCallback = null;
         }
     }
     @Override protected void onDestroy() { super.onDestroy(); activeInstance = null; if (sr != null) sr.destroy(); if (tts != null) tts.shutdown(); }
     public class AndroidBridge {
+        @JavascriptInterface public void saveTextToDownloads(String fileName, String content, String mimeType) {
+            writeBytesToDownloads(fileName, content.getBytes(java.nio.charset.StandardCharsets.UTF_8), mimeType);
+        }
+        @JavascriptInterface public void saveBase64ToDownloads(String fileName, String b64, String mimeType) {
+            writeBytesToDownloads(fileName, Base64.decode(b64, Base64.DEFAULT), mimeType);
+        }
         @JavascriptInterface public void toast(String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
         @JavascriptInterface public void setReadNotifs(boolean on) { readNotifsEnabled = on; }
         @JavascriptInterface public void openNotifListenerSettings() { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
         @JavascriptInterface public void setMediaAudioMode() { runOnUiThread(() -> setMediaMode()); }
-        @JavascriptInterface public void requestAllPermsNow() { runOnUiThread(() -> requestAllPerms()); }
-        @JavascriptInterface public void requestIgnoreBattery() { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public void speakGender(String txt, String gender) {
             if (tts == null) return;
-            tts.setLanguage(new Locale("bn", "BD"));
-            boolean isMale = "male".equalsIgnoreCase(gender);
+            tts.setLanguage(new Locale("bn", "BD")); boolean isMale = "male".equalsIgnoreCase(gender);
             try {
                 for (Voice v : tts.getVoices()) {
                     if (v.getLocale().getLanguage().equals("bn")) {
@@ -99,8 +121,7 @@ public class MainActivity extends Activity {
                     }
                 }
             } catch (Exception ignored) {}
-            tts.setPitch(isMale ? 0.88f : 1.12f);
-            tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "tts_g");
+            tts.setPitch(isMale ? 0.88f : 1.12f); tts.speak(txt, TextToSpeech.QUEUE_FLUSH, null, "tts_g");
         }
         @JavascriptInterface public void speakText(String txt, String lang) { speakGender(txt, "female"); }
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
@@ -108,17 +129,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void goHome() { Intent home = new Intent(Intent.ACTION_MAIN); home.addCategory(Intent.CATEGORY_HOME); home.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(home); }
         @JavascriptInterface public void startCallService() { Intent i = new Intent(MainActivity.this, CallForegroundService.class); if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i); if (Settings.canDrawOverlays(MainActivity.this)) startService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
         @JavascriptInterface public void stopCallService() { stopService(new Intent(MainActivity.this, CallForegroundService.class)); stopService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
-        @JavascriptInterface public void updateBubbleState(String mode) { if (FloatingBubbleService.instance != null) FloatingBubbleService.instance.setOrbColor(mode); }
         @JavascriptInterface public void requestOverlay() { if (!Settings.canDrawOverlays(MainActivity.this)) startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public void startBubble() { if (!Settings.canDrawOverlays(MainActivity.this)) requestOverlay(); else startService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
-        @JavascriptInterface public void stopBubble() { stopService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
         @JavascriptInterface public void openAccessibility() { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         @JavascriptInterface public void doGlobalAction(int code) { if (AssistantAccessibilityService.instance != null) AssistantAccessibilityService.instance.runGlobal(code); else openAccessibility(); }
-        @JavascriptInterface public String getScreenText() { if (AssistantAccessibilityService.instance != null) return AssistantAccessibilityService.instance.readScreen(); openAccessibility(); return "Enable Accessibility Service."; }
-        @JavascriptInterface public boolean clickByText(String text) { if (AssistantAccessibilityService.instance != null) return AssistantAccessibilityService.instance.clickByText(text); openAccessibility(); return false; }
         @JavascriptInterface public void dialPhone(String num) { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + num))); }
         @JavascriptInterface public void callContact(String name) { String num = findPhone(name); if (num != null) startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + num))); else toast("Contact not found: " + name); }
-        @JavascriptInterface public void sendSms(String phone, String msg) { SmsManager.getDefault().sendTextMessage(phone, null, msg, null, null); toast("SMS Sent!"); }
         @JavascriptInterface public void toggleFlashlight(boolean on) { try { CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE); cm.setTorchMode(cm.getCameraIdList()[0], on); } catch (Exception ignored) {} }
         @JavascriptInterface public void launchAppByName(String rawName) {
             String q = rawName.toLowerCase().trim();
