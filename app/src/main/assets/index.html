@@ -2,7 +2,7 @@
 <html lang="bn"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>DARK NEXUS AI v14.0</title>
+  <title>DARK NEXUS AI v15.0</title>
   <style>
     :root {
       --bg: #0d0d0f; --card: #17171c; --border: #2b2b34;
@@ -59,10 +59,7 @@
     .panel { display: none; flex-direction: column; gap: 8px; height: 100%; }
     .panel.active { display: flex; }
 
-    .chat-bar-mini {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      padding: 4px 6px; font-size: 0.74rem; color: var(--muted);
-    }
+    .chat-bar-mini { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 6px; font-size: 0.74rem; color: var(--muted); }
     .chat-box { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; }
     .msg-wrap { display: flex; flex-direction: column; max-width: 92%; gap: 5px; }
     .msg-wrap.user { align-self: flex-end; align-items: flex-end; }
@@ -82,7 +79,7 @@
 
     .welcome-hero { margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 20px 10px; }
     .quick-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 340px; }
-    .chip-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 12px; font-size: 0.78rem; cursor: pointer; text-align: left; }
+    .chip-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 12px; font-size: 0.76rem; cursor: pointer; text-align: left; }
 
     .attach-bar {
       display: none; flex-wrap: wrap; gap: 6px; background: var(--card);
@@ -96,14 +93,14 @@
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px;
     }
     .plus-menu.open { display: grid; }
-    .plus-item { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 0.76rem; color: var(--text); cursor: pointer; }
+    .plus-item { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 0.75rem; color: var(--text); cursor: pointer; }
 
     .input-row {
       display: flex; gap: 6px; background: var(--card); padding: 7px 10px; border-radius: 24px;
       border: 1px solid var(--border); align-items: flex-end;
     }
     .input-row textarea { background: transparent; border: none; padding: 8px 4px; min-height: 36px; max-height: 110px; }
-    textarea, input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
+    textarea, input[type="text"], input[type="email"], input[type="password"], select {
       width: 100%; background: #09090b; color: var(--text); border: 1px solid var(--border);
       border-radius: 8px; padding: 8px 10px; font-size: 0.86rem; outline: none;
     }
@@ -133,17 +130,11 @@
     .drawer-bg.open { display: block; }
     .drawer {
       position: fixed; top: 0; bottom: 0; left: -285px; width: 275px; background: var(--card);
-      border-right: 1px solid var(--border); z-index: 95; padding: 14px; display: flex; flex-direction: column; gap: 8px; transition: left 0.2s ease;
+      border-right: 1px solid var(--border); z-index: 95; padding: 14px; display: flex; flex-direction: column; gap: 7px; transition: left 0.2s ease;
     }
     .drawer.open { left: 0; }
-    .nav-item {
-      padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.03);
-      font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--text);
-    }
-    .thread-item {
-      padding: 7px 9px; border-radius: 8px; background: #09090b; border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; cursor: pointer;
-    }
+    .nav-item { padding: 7px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; gap: 8px; color: var(--text); }
+    .thread-item { padding: 6px 9px; border-radius: 8px; background: #09090b; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; cursor: pointer; }
     .thread-item.active { border-color: var(--primary); }
     .full-modal { display: none; position: fixed; inset: 0; background: #000; z-index: 100; flex-direction: column; }
     .full-modal.open { display: flex; }
@@ -152,30 +143,26 @@
   </style>
 </head>
 <body>
-  <!-- 3D SPLASH -->
   <div id="splashScreen" style="opacity: 0; display: none;">
     <canvas id="splashCanvas" width="384" height="769"></canvas>
     <div class="splash-overlay">
       <div class="splash-title">DARK NEXUS AI</div>
       <div style="color:#fbcfe8;font-size:0.95rem;font-weight:700;">✨ CREATED BY নাঈম ভাই ✨</div>
-      <p class="hint" style="max-width:280px;">v14.0 Pro • Zero-Lag • Smart Voice &amp; APK</p>
+      <p class="hint" style="max-width:280px;">v15.0 Mega • Auto-Continue • Vision Builder</p>
       <button class="btn green" style="margin-top:10px;padding:10px 22px;" onclick="enterAppWithVoice()">🚀 প্রবেশ করুন</button>
     </div>
   </div>
 
-  <!-- APP PIN LOCK SCREEN -->
   <div id="pinScreen">
     <div class="auth-box" style="text-align:center;">
       <div style="font-size:2.2rem;">🔐</div>
       <h3>অ্যাপ লক করা আছে</h3>
-      <p class="hint">প্রবেশ করতে আপনার ৪-সংখ্যার পিন দিন</p>
-      <input id="pinUnlockInp" type="password" inputmode="numeric" maxlength="4" placeholder="৪-সংখ্যার পিন (যেমন: 1234)" style="text-align:center;font-size:1.2rem;letter-spacing:6px;">
+      <input id="pinUnlockInp" type="password" inputmode="numeric" maxlength="4" placeholder="৪-সংখ্যার পিন" style="text-align:center;font-size:1.2rem;letter-spacing:6px;">
       <button class="btn green" onclick="verifyAppPin()">🔓 আনলক করুন</button>
       <p id="pinErr" class="hint" style="color:#fb7185;"></p>
     </div>
   </div>
 
-  <!-- BROADCAST POPUP -->
   <div id="broadcastModal">
     <div class="broadcast-card">
       <div style="font-size:2.2rem;">📢</div>
@@ -188,7 +175,6 @@
     </div>
   </div>
 
-  <!-- AUTH -->
   <div id="authScreen" style="display: none;">
     <div class="auth-box">
       <h2 style="text-align:center;">⚡ DARK NEXUS AI</h2>
@@ -198,7 +184,7 @@
         <button id="tabLoginBtn" class="btn" onclick="setAuthMode('login')">লগইন</button>
         <button id="tabSignupBtn" class="btn sec" onclick="setAuthMode('signup')">নতুন অ্যাকাউন্ট</button>
       </div>
-      <input id="authName" type="text" placeholder="আপনার নাম (যেমন: রাকিব)" style="display:none;">
+      <input id="authName" type="text" placeholder="আপনার নাম" style="display:none;">
       <input id="authEmail" type="email" placeholder="আপনার Gmail লিখুন">
       <input id="authPass" type="password" placeholder="পাসওয়ার্ড লিখুন">
       <button id="authSubmitBtn" class="btn green" onclick="submitAuth()">🔓 লগইন করুন</button>
@@ -206,25 +192,26 @@
     </div>
   </div>
 
-  <!-- SIDEBAR DRAWER WITH CHAT SEARCH -->
   <div id="drawerBg" class="drawer-bg" onclick="toggleDrawer()"></div>
   <aside id="historyDrawer" class="drawer">
     <div class="row" style="justify-content:space-between;"><b>⚡ DARK NEXUS</b><button class="btn sec" style="padding:4px 8px;" onclick="toggleDrawer()">✖</button></div>
     <button class="btn green" onclick="createNewThread()">➕ নতুন চ্যাট</button>
 
-    <div style="display:flex;flex-direction:column;gap:3px;border-bottom:1px solid var(--border);padding-bottom:6px;">
+    <div style="display:flex;flex-direction:column;gap:2px;border-bottom:1px solid var(--border);padding-bottom:6px;">
       <div class="nav-item" onclick="navTo('chat')">💬 চ্যাট হোম</div>
       <div class="nav-item" onclick="navTo('builder')">🌐 ওয়েব ও গেম বিল্ডার</div>
       <div class="nav-item" onclick="navTo('projects')">📁 সেভ করা প্রজেক্ট</div>
+      <div class="nav-item" onclick="navTo('notes')">📓 স্মার্ট নোট ও ভয়েস</div>
       <div class="nav-item" onclick="navTo('apk')">📦 APK ও অ্যাডমিন</div>
       <div class="nav-item" onclick="navTo('godot')">🎮 Godot 4 গেম</div>
       <div class="nav-item" onclick="navTo('feedback')">📝 মতামত পাঠান</div>
       <div class="nav-item" onclick="navTo('settings')">⚙️ সেটিংস ও প্রাইভেসি</div>
     </div>
 
-    <input id="threadSearchInp" type="text" placeholder="🔍 পুরোনো চ্যাট খুঁজুন..." oninput="renderThreadList()" style="padding:6px 8px;font-size:0.78rem;">
-    <div id="threadList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"><div class="thread-item active"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">নতুন চ্যাট</span><button class="mini-btn" onclick="deleteThread(1796736031259, event)">🗑️</button></div></div>
-    <div style="border-top:1px solid var(--border);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+    <div id="usageBadge" class="hint" style="font-size:0.72rem;text-align:center;">📊 আজকের ব্যবহার: 0 মেসেজ</div>
+    <input id="threadSearchInp" type="text" placeholder="🔍 পুরোনো চ্যাট খুঁজুন..." oninput="renderThreadList()" style="padding:6px 8px;font-size:0.76rem;">
+    <div id="threadList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"><div class="thread-item active"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">একটি সুন্দর ২ডি নিনজা গেম </span><button class="mini-btn" onclick="deleteThread(1796736031259, event)">🗑️</button></div></div>
+    <div style="border-top:1px solid var(--border);padding-top:6px;display:flex;flex-direction:column;gap:5px;">
       <div id="userBadge" class="hint" style="text-align:center;">👑 <b>নাঈম ভাই (Admin)</b></div>
       <button class="btn sec" onclick="logoutUser()">🚪 লগআউট</button>
     </div>
@@ -232,19 +219,17 @@
 
   <div id="fullPlayModal" class="full-modal">
     <div class="full-modal-bar"><b>📺 ফুল-স্ক্রিন প্রিভিউ</b><button class="btn" onclick="closeFullPreview()">✖ বন্ধ করুন</button></div>
-    <iframe id="fullPreviewFrame" title="Fullscreen App"></iframe>
+    <iframe id="fullPreviewFrame" title="Fullscreen App" srcdoc=""></iframe>
   </div>
 
-  <!-- ABOUT MODAL -->
   <div id="aboutModal" class="idea-modal">
     <div class="card" style="width:100%;max-width:360px;">
       <div class="row" style="justify-content:space-between;"><b>🪪 নির্মাতা পরিচিতি</b><button class="btn sec" onclick="document.getElementById('aboutModal').classList.remove('open')">✖</button></div>
-      <div class="status-box"><b>⚡ DARK NEXUS AI (v14.0)</b><br><br>👤 <b>নির্মাতা:</b> নাঈম ভাই<br>📍 <b>ঠিকানা:</b> পাথরঘাটা, বরগুনা, বরিশাল</div>
+      <div class="status-box"><b>⚡ DARK NEXUS AI (v15.0)</b><br><br>👤 <b>নির্মাতা:</b> নাঈম ভাই<br>📍 <b>ঠিকানা:</b> পাথরঘাটা, বরগুনা, বরিশাল</div>
       <a class="btn" href="https://www.tiktok.com/@nayemvai142" target="_blank">🎵 TikTok (@nayemvai142)</a>
     </div>
   </div>
 
-  <!-- PHOTO EDITOR MODAL -->
   <div id="photoModal" class="idea-modal">
     <div class="card" style="width:100%;max-width:380px;">
       <div class="row" style="justify-content:space-between;"><b>🎨 ফটো এডিটর স্টুডিও</b><button class="btn sec" onclick="document.getElementById('photoModal').classList.remove('open')">✖</button></div>
@@ -261,7 +246,6 @@
     </div>
   </div>
 
-  <!-- VIDEO STUDIO MODAL -->
   <div id="videoModal" class="idea-modal">
     <div class="card" style="width:100%;max-width:380px;">
       <div class="row" style="justify-content:space-between;"><b>🎬 মিনি ভিডিও স্টুডিও</b><button class="btn sec" onclick="document.getElementById('videoModal').classList.remove('open')">✖</button></div>
@@ -276,7 +260,6 @@
     </div>
   </div>
 
-  <!-- IMAGE GENERATOR MODAL -->
   <div id="imgGenModal" class="idea-modal">
     <div class="card" style="width:100%;max-width:360px;">
       <div class="row" style="justify-content:space-between;"><b>🎨 ফ্রি AI ছবি তৈরি</b><button class="btn sec" onclick="document.getElementById('imgGenModal').classList.remove('open')">✖</button></div>
@@ -285,11 +268,10 @@
     </div>
   </div>
 
-  <!-- HEADER -->
   <header>
     <div class="row" style="gap:8px;">
       <button class="btn sec" style="padding:6px 10px;border-radius:10px;" onclick="toggleDrawer()">☰</button>
-      <button id="headerModelPill" class="model-pill" onclick="navTo('settings')">⚡ GROQ • v14</button>
+      <button id="headerModelPill" class="model-pill" onclick="navTo('settings')">⚡ GROQ • v15</button>
     </div>
     <div class="row" style="gap:6px;">
       <button class="btn sec" style="padding:6px 9px;" onclick="createNewThread()" title="নতুন চ্যাট">📝</button>
@@ -312,28 +294,22 @@
         <button class="mini-btn" onclick="stopSpeaking()">🔇</button>
       </div>
 
-      <div id="chatBox" class="chat-box"><div class="welcome-hero">
-          <div style="font-size:2.4rem;">⚡</div>
-          <h2>কী সাহায্য করতে পারি?</h2>
-          <p class="hint">নির্মাতা: <b>নাঈম ভাই (Nayem Vai)</b> • v14.0 Zero-Lag</p>
-          <div class="quick-chips">
-            <button class="chip-btn" onclick="document.getElementById('imgGenModal').classList.add('open')">🎨 AI ছবি আঁকো</button>
-            <button class="chip-btn" onclick="document.getElementById('chatInput').value='একটি সুন্দর ২ডি নিনজা গেম বানিয়ে দাও যাতে সাউন্ড ও মোবাইল বাটন থাকবে';sendChat()">🥷 ২ডি নিনজা গেম</button>
-            <button class="chip-btn" onclick="document.getElementById('chatInput').value='একটি আধুনিক ওয়েবসাইট বানিয়ে দাও';sendChat()">🌐 ওয়েবসাইট</button>
-            <button class="chip-btn" onclick="navTo('feedback')">📝 মতামত পাঠাও</button>
-          </div>
-        </div></div>
+      <div id="chatBox" class="chat-box"><div class="msg-wrap user"><div class="msg user">একটি সুন্দর ২ডি নিনজা গেম বানিয়ে দাও যাতে সাউন্ড ও মোবাইল বাটন থাকবে</div></div><div class="msg-wrap ai"><div class="msg ai rendered">নিম্নের কোডটি সম্পূর্ণ একটি HTML ফাইল। এটি ব্রাউজারে খুললেই ২‑ডি নিনজা গেম চালু হবে।  <br>- কীবোর্ডের <b>← / →</b> (বা A/D) দিয়ে নিনজা চলবে, <b>স্পেস</b> বা <b>W</b> দিয়ে লাফ দেবে, <b>Enter</b> অথবা <b>J</b> দিয়ে শুরিকেন নিক্ষেপ করবে।  <br>- মোবাইলে নিচের টাচ বাটনগুলো ব্যবহার করতে পারবেন – বাম, ডান, লাফ, শুরিকেন।  <br>- গেমে লাফ ও শুরিকেন নিক্ষেপের সময় Web Audio API দিয়ে ছোট সাউন্ড বাজবে।  <br><br><details class="code-card"><summary>💻 তৈরি করা অ্যাপ/গেমের কোড (ট্যাপ করে দেখুন)</summary><pre>&lt;!DOCTYPE html&gt;<br>&lt;html lang="bn"&gt;<br>&lt;head&gt;<br>&lt;meta charset="UTF-8"&gt;<br>&lt;title&gt;নিনজা গেম&lt;/title&gt;<br>&lt;style&gt;<br>  body,html{margin:0;padding:0;height:100%;overflow:hidden;background:#111;color:#fff;font-family:Arial,Helvetica,sans-serif;}<br>  canvas{display:block;background:#222;}<br>  .controls{<br>    position:fixed;bottom:10px;left:50%;transform:translateX(-50%);<br>    display:flex;gap:12px;<br>    z-index:10;<br>  }<br>  .btn{<br>    width:60px;height:60px;border-radius:30px;background:rgba(255,255,255,0.2);<br>    display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff;<br>    user-select:none;touch-action:none;<br>  }<br>  .btn:active{background:rgba(255,255,255,0.4);}<br>&lt;/style&gt;<br>&lt;/head&gt;<br>&lt;body&gt;<br>&lt;canvas id="game"&gt;&lt;/canvas&gt;<br><br>&lt;div class="controls"&gt;<br>  &lt;div class="btn" id="leftBtn"&gt;←&lt;/div&gt;<br>  &lt;div class="btn" id="rightBtn"&gt;→&lt;/div&gt;<br>  &lt;div class="btn" id="jumpBtn"&gt;⇧&lt;/div&gt;<br>  &lt;div class="btn" id="shootBtn"&gt;✦&lt;/div&gt;<br>&lt;/div&gt;<br><br>&lt;script&gt;<br>/* ----- গেম সেটআপ ----- */<br>const canvas = document.getElementById('game');<br>const ctx = canvas.getContext('2d');<br>function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}<br>window.addEventListener('resize',resize);<br>resize();<br><br>/* ----- নিনজা অবজেক্ট ----- */<br>const ninja = {<br>  x:100, y:0, w:40, h:60,<br>  vx:0, vy:0,<br>  speed:4,<br>  onGround:true,<br>  color:'#0f0'<br>};<br><br>/* ----- শুরিকেন ----- */<br>const shurikens = []; // {x,y,vx,vy}<br><br>/* ----- গ্রাভিটি ও ফিজিক্স ----- */<br>const GRAVITY = 0.5;<br>const FLOOR = canvas.height - 20;<br><br>/* ----- কী ইভেন্ট ----- */<br>const keys = {};<br>window.addEventListener('keydown',e=&gt;{keys[e.key]=true;});<br>window.addEventListener('keyup',e=&gt;{keys[e.key]=false;});<br><br>/* ----- অডিও ফাংশন ----- */<br>const AudioCtx = window.AudioContext || window.webkitAudioContext;<br>const audioCtx = new AudioCtx();<br><br>function playTone(freq, dur){<br>  const osc = audioCtx.createOscillator();<br>  const gain = audioCtx.createGain();<br>  osc.type='square';<br>  osc.frequency.value=freq;<br>  osc.connect(gain);<br>  gain.connect(audioCtx.destination);<br>  gain.gain.setValueAtTime(0.1, audioCtx.currentTime);<br>  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur);<br>  osc.start();<br>  osc.stop(audioCtx.currentTime+dur);<br>}<br><br>/* ----- মোবাইল টাচ কন্ট্রোল ----- */<br>let touchLeft=false, touchRight=false, touchJump=false, touchShoot=false;<br>function setTouch(el, flag){<br>  el.addEventListener('pointerdown',()=&gt;{window[flag]=true;});<br>  el.addEventListener('pointerup',()=&gt;{window[flag]=false;});<br>  el.addEventListener('pointerleave',()=&gt;{window[flag]=false;});<br>}<br>setTouch(document.getElementById('leftBtn'),'touchLeft');<br>setTouch(document.getElementById('rightBtn'),'touchRight');<br>setTouch(document.getElementById('jumpBtn'),'touchJump');<br>setTouch(document.getElementById('shootBtn'),'touchShoot');<br><br>/* ----- গেম লুপ ----- */<br>function update(){<br>  // চলাচল<br>  if(keys['ArrowLeft']||keys['a']||touchLeft) ninja.vx = -ninja.speed;<br>  else if(keys['ArrowRight']||keys['d']||touchRight) ninja.vx = ninja.speed;<br>  else ninja.vx = 0;<br><br>  // লাফ<br>  if((keys[' ']||keys['w']||touchJump) &amp;&amp; ninja.onGround){<br>    ninja.vy = -12;<br>    ninja.onGround = false;<br>    playTone(300,0.1); // লাফের সাউন্ড<br>  }<br><br>  // শুরিকেন নিক্ষেপ<br>  if((keys['Enter']||keys['j']||touchShoot)){<br>    if(!ninja.shootCooldown){<br>      shurikens.push({x:ninja.x+ninja.w/2, y:ninja.y+10, vx:ninja.facing*8, vy:-2});<br>      ninja.shootCooldown = 15; // ফ্রেমে একবার<br>      playTone(600,0.07);<br>    }<br>  }<br><br>  // কুলডাউন হ্যান্ডলিং<br>  if(ninja.shootCooldown) ninja.shootCooldown--;<br><br>  // ফিজিক্স<br>  ninja.x += ninja.vx;<br>  ninja.y += ninja.vy;<br>  ninja.vy += GRAVITY;<br><br>  // মাটিতে আঘাত<br>  if(ninja.y + ninja.h &gt;= FLOOR){<br>    ninja.y = FLOOR - ninja.h;<br>    ninja.vy = 0;<br>    ninja.onGround = true;<br>  }<br><br>  // স্ক্রিনে সীমাবদ্ধতা<br>  if(ninja.x &lt; 0) ninja.x = 0;<br>  if(ninja.x + ninja.w &gt; canvas.width) ninja.x = canvas.width - ninja.w;<br><br>  // নিনজার মুখের দিক<br>  ninja.facing = (ninja.vx&gt;=0)?1:-1;<br>  if(ninja.vx===0) ninja.facing = ninja.facing||1;<br><br>  // শুরিকেন আপডেট<br>  for(let i=shurikens.length-1;i&gt;=0;i--){<br>    const s = shurikens[i];<br>    s.x += s.vx;<br>    s.y += s.vy;<br>    s.vy += 0.2; // গ্রাভিটি<br>    // স্ক্রিনের বাইরে গেলে মুছে ফেলি<br>    if(s.x&lt;0 || s.x&gt;canvas.width || s.y&gt;canvas.height) shurikens.splice(i,1);<br>  }<br>}<br><br>/* ----- রেন্ডার ----- */<br>function draw(){<br>  ctx.clearRect(0,0,canvas.width,canvas.height);<br><br>  // মাটি<br>  ctx.fillStyle = '#444';<br>  ctx.fillRect(0,FLOOR,canvas.width,canvas.height-FLOOR);<br><br>  // নিনজা<br>  ctx.fillStyle = ninja.color;<br>  ctx.fillRect(ninja.x, ninja.y, ninja.w, ninja.h);<br>  // মাথা (মুখের দিকের চিহ্ন)<br>  ctx.fillStyle = '#fff';<br>  ctx.fillRect(ninja.x + (ninja.facing&gt;0? ninja.w-10 : 0), ninja.y+10, 5,5);<br><br>  // শুরিকেনগুলো<br>  ctx.fillStyle = '#ff0';<br>  shurikens.forEach(s=&gt;{<br>    ctx.beginPath();<br>    ctx.arc(s.x, s.y, 4, 0, Math.PI*2);<br>    ctx.fill();<br>  });<br>}<br><br>/* ----- গেম লুপ চালু ----- */<br>function loop(){<br>  update();<br>  draw();<br>  requestAnimationFrame(loop);<br>}<br>loop();<br>&lt;/script&gt;<br>&lt;/body&gt;<br>&lt;/html&gt;</pre></details></div><div class="msg-actions"><button class="btn green">▶️ ফুল-স্ক্রিন</button><button class="btn sec">🛠️ বিল্ডার</button><button class="btn sec">⬇️ HTML</button><button class="btn violet">⚡ APK</button><button class="mini-btn">📋 কপি</button><button class="mini-btn">🔊 শুনুন</button><button class="mini-btn">🔄 আবার</button></div></div></div>
 
       <div id="plusMenu" class="plus-menu">
+        <div class="plus-item" onclick="triggerVisionClone('image')">📸 স্ক্রিনশট দেখে অ্যাপ</div>
+        <div class="plus-item" onclick="triggerVisionClone('video')">🎬 ভিডিও দেখে অ্যাপ</div>
         <div class="plus-item" onclick="document.getElementById('chatImgInput').click()">🖼️ ছবি পাঠান</div>
-        <div class="plus-item" onclick="document.getElementById('chatVidInput').click()">🎬 ভিডিও পাঠান</div>
+        <div class="plus-item" onclick="document.getElementById('chatVidInput').click()">🎥 ভিডিও পাঠান</div>
         <div class="plus-item" onclick="togglePlusMenu();document.getElementById('imgGenModal').classList.add('open')">✨ AI ছবি তৈরি</div>
         <div class="plus-item" onclick="togglePlusMenu();document.getElementById('photoModal').classList.add('open')">🎨 ফটো এডিটর</div>
         <div class="plus-item" onclick="togglePlusMenu();document.getElementById('videoModal').classList.add('open')">🎞️ ভিডিও স্টুডিও</div>
-        <div class="plus-item" onclick="document.getElementById('chatFileInput').click()">📄 ডকুমেন্ট/ফাইল</div>
+        <div class="plus-item" onclick="document.getElementById('chatFileInput').click()">📄 ফাইল পাঠান</div>
       </div>
       <input type="file" id="chatImgInput" accept="image/*" style="display:none" onchange="handleChatImage(event)">
       <input type="file" id="chatVidInput" accept="video/*" style="display:none" onchange="handleChatVideo(event)">
+      <input type="file" id="cloneImgInput" accept="image/*" style="display:none" onchange="handleVisionCloneFile(event, 'image')">
+      <input type="file" id="cloneVidInput" accept="video/*" style="display:none" onchange="handleVisionCloneFile(event, 'video')">
       <input type="file" id="chatFileInput" accept=".html,.txt,.js,.gd,.css,.json,.csv" style="display:none" onchange="handleChatFile(event)">
 
       <div id="attachBar" class="attach-bar"></div>
@@ -346,7 +322,7 @@
       </div>
     </section>
 
-    <!-- 2. BUILDER + 1-CLICK LIVE WEBSITE LINK -->
+    <!-- 2. BUILDER -->
     <section id="tab-builder" class="panel">
       <div class="card">
         <label>প্রিমিয়াম ওয়েবসাইট, অ্যাপ বা ২ডি গেম:</label>
@@ -373,7 +349,20 @@
       </div>
     </section>
 
-    <!-- 4. APK & ADMIN -->
+    <!-- 4. SMART NOTES & VOICE MAKER -->
+    <section id="tab-notes" class="panel">
+      <div class="card">
+        <label><b>📓 স্মার্ট নোট ও ভয়েস মেকার</b></label>
+        <textarea id="noteInp" rows="3" placeholder="যেকোনো নোট, গল্প বা বাজারের লিস্ট লিখুন..."></textarea>
+        <div class="row">
+          <button class="btn green" onclick="saveNote()">💾 সেভ</button>
+          <button class="btn violet" onclick="speakOut(document.getElementById('noteInp').value, true)">🔊 পড়ে শোনাও</button>
+        </div>
+      </div>
+      <div id="notesList" style="display:flex;flex-direction:column;gap:8px;"><p class="hint">কোনো নোট সেভ নেই।</p></div>
+    </section>
+
+    <!-- 5. APK & ADMIN -->
     <section id="tab-apk" class="panel active">
       <div id="adminPanelCard" class="card" style="display: flex; border-color: var(--primary);">
         <label><b>👑 অ্যাডমিন কন্ট্রোল (শুধুমাত্র নাঈম ভাই)</b></label>
@@ -409,7 +398,7 @@
       </div>
     </section>
 
-    <!-- 5. GODOT 4 -->
+    <!-- 6. GODOT 4 -->
     <section id="tab-godot" class="panel">
       <div class="card">
         <label>Godot 4 (২ডি বা ৩ডি গেম) আইডিয়া:</label>
@@ -427,7 +416,7 @@
       </div>
     </section>
 
-    <!-- 6. FEEDBACK -->
+    <!-- 7. FEEDBACK -->
     <section id="tab-feedback" class="panel">
       <div class="card">
         <label><b>📝 নির্মাতার কাছে মতামত বা সমস্যা জানান</b></label>
@@ -438,11 +427,11 @@
       </div>
     </section>
 
-    <!-- 7. SETTINGS, CONNECTED SERVICES & PRIVACY -->
+    <!-- 8. SETTINGS -->
     <section id="tab-settings" class="panel">
       <div class="card">
         <label><b>১. 🔌 কানেক্টেড সার্ভিস ও অফলাইন অটোমেশন</b></label>
-        <label class="chk-item"><input type="checkbox" id="batteryCareChk" onchange="toggleBatteryCare(this.checked)"> 🔋 অফলাইন ব্যাটারি কেয়ার ভয়েস (২০%, ৫০%, ১০০% চার্জে কথা বলবে)</label>
+        <label class="chk-item"><input type="checkbox" id="batteryCareChk" onchange="toggleBatteryCare(this.checked)"> 🔋 অফলাইন ব্যাটারি কেয়ার ভয়েস (২০%, ৫০%, ১০০%)</label>
         <label class="chk-item"><input type="checkbox" id="readNotifChk" onchange="toggleNotifReader(this.checked)"> 🔔 FB/WA/Gmail নোটিফিকেশন পড়ে শোনাও</label>
         <button class="btn sec" onclick="openNotifPerm()">🔓 নোটিফিকেশন পারমিশন চালু করুন</button>
       </div>
@@ -467,7 +456,7 @@
         <div id="savedKeysStatus" class="status-box" style="font-size:0.75rem;">ব্যাকআপ স্ট্যাটাস: ✅ Groq | ✅ Gemini | ❌ OpenRouter</div>
         <select id="providerSelect" onchange="onProviderChange()">
           <option value="groq">⚡ Groq (gsk_...) — প্রতিদিন ১,০০০ ফ্রি মেসেজ</option>
-          <option value="gemini">Google Gemini (AIza...)</option>
+          <option value="gemini">Google Gemini (AIza...) — ছবি/ভিডিও দেখার জন্য</option>
           <option value="openrouter">OpenRouter (sk-or-...)</option>
         </select>
         <input id="apiKeyInput" type="password" placeholder="AI API Key পেস্ট করুন..." oninput="autoDetectProvider()">
@@ -519,9 +508,9 @@
     };
 
     const PERSONA_PROMPTS = {
-      general: 'You are DARK NEXUS AI v14.0, a smart, helpful Bengali & English assistant.',
-      gamedev: 'You are DARK NEXUS AI (Expert HTML5 Canvas Game Developer). Build fun, playable 2D games with guaranteed mobile on-screen touch buttons (Left, Right, Jump, Attack), Web Audio API synthesized sound effects (no external mp3), parallax backgrounds, and particle effects.',
-      appdev: 'You are DARK NEXUS AI (Senior Mobile & Web UI/UX Architect). Design sleek, modern, responsive, high-end web apps with clean cards, icons, and smooth animations.',
+      general: 'You are DARK NEXUS AI v15.0, a smart, helpful Bengali & English assistant.',
+      gamedev: 'You are DARK NEXUS AI (Expert HTML5 Canvas Game Developer). Build fun, playable 2D games with guaranteed mobile on-screen touch buttons (Left, Right, Jump, Attack), Web Audio API synthesized sound effects, parallax backgrounds, and particle effects.',
+      appdev: 'You are DARK NEXUS AI (Senior Mobile & Web UI/UX Architect). Design sleek, modern, responsive, high-end web apps.',
       mentor: 'You are DARK NEXUS AI (Wise Mentor & Teacher). Give deep, empathetic, step-by-step practical advice in simple Bengali with real-life examples.'
     };
 
@@ -558,18 +547,45 @@
       speakOut('আসসালামু আলাইকুম! আপনাকে নাঈম ভাইয়ের ডার্ক নেক্সাস এআই অ্যাপসে স্বাগতম। লগইন করে সেটিংস থেকে ফ্রি গ্রক বা জেমিনি এপিআই কী বসালেই সব ফিচার ব্যবহার করতে পারবেন।', true);
     }
 
-    // --- PIN LOCK ---
-    function checkPinLock() {
-      const pin = getCfg().appPin;
-      if (pin && pin.length === 4) document.getElementById('pinScreen').style.display = 'flex';
-    }
+    function checkPinLock() { const pin = getCfg().appPin; if (pin && pin.length === 4) document.getElementById('pinScreen').style.display = 'flex'; }
     function verifyAppPin() {
-      const val = document.getElementById('pinUnlockInp').value.trim();
-      if (val === getCfg().appPin) { document.getElementById('pinScreen').style.display = 'none'; document.getElementById('pinUnlockInp').value = ''; }
+      if (document.getElementById('pinUnlockInp').value.trim() === getCfg().appPin) { document.getElementById('pinScreen').style.display = 'none'; document.getElementById('pinUnlockInp').value = ''; }
       else document.getElementById('pinErr').textContent = '❌ পিন ভুল হয়েছে!';
     }
 
-    // --- FEEDBACK & BROADCAST ---
+    // --- SMART NOTES ---
+    function getNotes() { return JSON.parse(localStorage.getItem('dark_nexus_notes') || '[]'); }
+    function saveNote() {
+      const txt = document.getElementById('noteInp').value.trim(); if (!txt) return;
+      const list = getNotes(); list.unshift({ id: Date.now(), text: txt, date: new Date().toLocaleDateString('bn-BD') });
+      localStorage.setItem('dark_nexus_notes', JSON.stringify(list)); document.getElementById('noteInp').value = ''; renderNotes();
+    }
+    function renderNotes() {
+      const box = document.getElementById('notesList'), list = getNotes();
+      box.innerHTML = list.length ? '' : '<p class="hint">কোনো নোট সেভ নেই।</p>';
+      list.forEach(n => {
+        const d = document.createElement('div'); d.className = 'proj-item';
+        d.innerHTML = `<div style="flex:1;"><div>${escHtml(n.text)}</div><div class="hint">${n.date}</div></div>
+          <div class="row"><button class="mini-btn" onclick="speakOut(getNotes().find(x=>x.id===${n.id}).text, true)">🔊</button><button class="mini-btn" onclick="delNote(${n.id})">🗑️</button></div>`;
+        box.appendChild(d);
+      });
+    }
+    function delNote(id) { localStorage.setItem('dark_nexus_notes', JSON.stringify(getNotes().filter(x => x.id !== id))); renderNotes(); }
+
+    // --- USAGE COUNTER ---
+    function bumpUsageCount() {
+      const today = new Date().toISOString().slice(0, 10);
+      const u = JSON.parse(localStorage.getItem('dark_nexus_usage') || '{}');
+      const count = (u.date === today ? u.count : 0) + 1;
+      localStorage.setItem('dark_nexus_usage', JSON.stringify({ date: today, count }));
+      document.getElementById('usageBadge').textContent = `📊 আজকের ব্যবহার: ${count} মেসেজ`;
+    }
+    function loadUsageCount() {
+      const today = new Date().toISOString().slice(0, 10);
+      const u = JSON.parse(localStorage.getItem('dark_nexus_usage') || '{}');
+      document.getElementById('usageBadge').textContent = `📊 আজকের ব্যবহার: ${u.date === today ? u.count : 0} মেসেজ`;
+    }
+
     async function sendUserFeedback() {
       const msg = document.getElementById('fbMessage').value.trim(), st = document.getElementById('fbStatus');
       if (!msg) return alert('আপনার মতামত লিখুন!');
@@ -620,7 +636,6 @@
     function toggleNotifReader(on) { localStorage.setItem('dark_nexus_read_notif', on ? '1' : '0'); if (window.AndroidBridge?.setReadNotifs) window.AndroidBridge.setReadNotifs(on); }
     function toggleBatteryCare(on) { localStorage.setItem('dark_nexus_battery_care', on ? '1' : '0'); if (window.AndroidBridge?.setBatteryCare) window.AndroidBridge.setBatteryCare(on); }
 
-    // --- AUTH ---
     function setAuthMode(mode) {
       authMode = mode; document.getElementById('authName').style.display = mode === 'signup' ? 'block' : 'none';
       document.getElementById('tabLoginBtn').className = mode === 'login' ? 'btn' : 'btn sec';
@@ -654,9 +669,9 @@
     function logoutUser() { localStorage.removeItem('dark_nexus_session'); toggleDrawer(); document.getElementById('authPass').value = ''; applyAuthSession(); }
 
     function getCfg() {
-      for (const k of ['dark_nexus_v14', 'dark_nexus_v13', 'dark_nexus_v12_1', 'dark_nexus_v12']) {
+      for (const k of ['dark_nexus_v15', 'dark_nexus_v14', 'dark_nexus_v13', 'dark_nexus_v12_1']) {
         const val = localStorage.getItem(k);
-        if (val) { if (k !== 'dark_nexus_v14') localStorage.setItem('dark_nexus_v14', val); return JSON.parse(val); }
+        if (val) { if (k !== 'dark_nexus_v15') localStorage.setItem('dark_nexus_v15', val); return JSON.parse(val); }
       }
       return { provider: 'groq', keys: {}, models: {}, ghToken: '', ghRepo: 'dark-nexus-android-app', web3Key: '', theme: 'crimson', voiceEngine: 'smart', voiceGender: 'female', appPin: '' };
     }
@@ -664,7 +679,7 @@
     function updateSavedKeysStatus() {
       const cfg = getCfg(), k = cfg.keys || {};
       document.getElementById('savedKeysStatus').innerHTML = `ব্যাকআপ স্ট্যাটাস: ${k.groq ? '✅ Groq' : '❌ Groq'} | ${k.gemini ? '✅ Gemini' : '❌ Gemini'} | ${k.openrouter ? '✅ OpenRouter' : '❌ OpenRouter'}`;
-      document.getElementById('headerModelPill').textContent = `⚡ ${(cfg.provider || 'groq').toUpperCase()} • v14`;
+      document.getElementById('headerModelPill').textContent = `⚡ ${(cfg.provider || 'groq').toUpperCase()} • v15`;
     }
 
     function initApp() {
@@ -682,7 +697,7 @@
       document.getElementById('readNotifChk').checked = rn; document.getElementById('batteryCareChk').checked = bc;
       if (window.AndroidBridge?.setReadNotifs) window.AndroidBridge.setReadNotifs(rn);
       if (window.AndroidBridge?.setBatteryCare) window.AndroidBridge.setBatteryCare(bc);
-      loadProviderFields(cfg.provider || 'groq'); updateSavedKeysStatus(); initThreads(); renderProjects();
+      loadProviderFields(cfg.provider || 'groq'); updateSavedKeysStatus(); initThreads(); renderProjects(); renderNotes(); loadUsageCount();
     }
 
     function loadProviderFields(p) {
@@ -716,28 +731,27 @@
       const key = document.getElementById('apiKeyInput').value.trim(), model = document.getElementById('modelInput').value.trim() || DEFAULTS[p].model;
       if (key) { cfg.provider = p; cfg.keys[p] = key; cfg.models[p] = model; }
       cfg.theme = document.getElementById('themeSelect').value; cfg.voiceEngine = document.getElementById('voiceEngineSelect').value;
-      cfg.voiceGender = document.getElementById('voiceGenderSelect').value;
-      cfg.appPin = document.getElementById('appPinInput').value.trim();
+      cfg.voiceGender = document.getElementById('voiceGenderSelect').value; cfg.appPin = document.getElementById('appPinInput').value.trim();
       cfg.ghToken = document.getElementById('ghTokenInput').value.trim();
       cfg.ghRepo = (document.getElementById('ghRepoInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '-')) || 'dark-nexus-android-app';
       cfg.web3Key = document.getElementById('web3FormsInput').value.trim();
-      localStorage.setItem('dark_nexus_v14', JSON.stringify(cfg)); applyTheme(cfg.theme); updateSavedKeysStatus();
+      localStorage.setItem('dark_nexus_v15', JSON.stringify(cfg)); applyTheme(cfg.theme); updateSavedKeysStatus();
       alert('✅ সব সেটিংস সেভ হয়েছে!'); navTo('chat');
     }
 
     function clearAllChatsPrivacy() { if (confirm('সব চ্যাট হিস্ট্রি মুছে ফেলবেন?')) { localStorage.removeItem('dark_nexus_threads_v8'); initThreads(); alert('✅ সব চ্যাট মুছে ফেলা হয়েছে!'); } }
     function resetAllDataPrivacy() { if (confirm('সতর্কতা: সব সেটিংস, প্রজেক্ট ও চ্যাট মুছে যাবে! নিশ্চিত?')) { localStorage.clear(); location.reload(); } }
-
     function exportBackup() {
-      const data = { cfg: localStorage.getItem('dark_nexus_v14'), projects: localStorage.getItem('dark_nexus_projects'), threads: localStorage.getItem('dark_nexus_threads_v8') };
-      downloadTextFileSafe('dark-nexus-v14-backup.json', JSON.stringify(data), 'application/json');
+      const data = { cfg: localStorage.getItem('dark_nexus_v15'), projects: localStorage.getItem('dark_nexus_projects'), threads: localStorage.getItem('dark_nexus_threads_v8'), notes: localStorage.getItem('dark_nexus_notes') };
+      downloadTextFileSafe('dark-nexus-v15-backup.json', JSON.stringify(data), 'application/json');
     }
     function importBackup(e) {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader(); r.onload = ev => {
         try {
           const d = JSON.parse(ev.target.result);
-          if (d.cfg) localStorage.setItem('dark_nexus_v14', d.cfg); if (d.projects) localStorage.setItem('dark_nexus_projects', d.projects); if (d.threads) localStorage.setItem('dark_nexus_threads_v8', d.threads);
+          if (d.cfg) localStorage.setItem('dark_nexus_v15', d.cfg); if (d.projects) localStorage.setItem('dark_nexus_projects', d.projects);
+          if (d.threads) localStorage.setItem('dark_nexus_threads_v8', d.threads); if (d.notes) localStorage.setItem('dark_nexus_notes', d.notes);
           initApp(); alert('✅ রিস্টোর হয়েছে!');
         } catch (_) { alert('❌ ভুল ফাইল!'); }
       }; r.readAsText(f);
@@ -766,13 +780,21 @@
       if (idx !== -1) { threads[idx].messages = msgs.slice(-20); if (firstTitle && threads[idx].title === 'নতুন চ্যাট') threads[idx].title = firstTitle.slice(0, 26); saveThreads(threads); renderThreadList(); }
     }
 
-    // --- ZERO-LAG THROTTLED STREAMING ---
+    // --- SMART HISTORY TRIMMER (PREVENTS CONTEXT OVERFLOW ON REPEATED UPDATES) ---
+    function trimHistoryForRequest(msgs) {
+      const recent = msgs.slice(-12);
+      return recent.map((m, idx) => {
+        if (idx < recent.length - 2 && m.role === 'assistant' && m.content.includes('```html')) {
+          return { role: 'assistant', content: m.content.replace(/```html[\s\S]*?```/gi, '[আগের তৈরি করা HTML কোড]') };
+        }
+        return m;
+      });
+    }
+
+    // --- ZERO-LAG STREAMING WITH 8192 MAX TOKENS ---
     async function streamSingleProvider(p, key, model, messagesList, systemPrompt, mediaParts, signal, onToken) {
       let lastUiUpdate = 0;
-      const pushUi = txt => {
-        const now = Date.now();
-        if (now - lastUiUpdate > 95) { lastUiUpdate = now; onToken(txt); }
-      };
+      const pushUi = txt => { const now = Date.now(); if (now - lastUiUpdate > 95) { lastUiUpdate = now; onToken(txt); } };
 
       if (p === 'gemini') {
         const contents = messagesList.map((m, idx) => {
@@ -781,7 +803,8 @@
           return { role: m.role === 'assistant' ? 'model' : 'user', parts };
         });
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${key}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents }), signal
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents, generationConfig: { maxOutputTokens: 8192 } }), signal
         });
         if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error?.message || `HTTP ${res.status}`); }
         const reader = res.body.getReader(), decoder = new TextDecoder(); let fullText = '', buffer = '';
@@ -792,10 +815,13 @@
         }
         onToken(fullText); return fullText;
       } else {
-        if (mediaParts.length) throw new Error('ছবি/ভিডিও দেখার জন্য Google Gemini Key প্রয়োজন।');
+        if (mediaParts.length) throw new Error('ছবি/ভিডিও দেখার জন্য ⚙️ সেটিংসে Google Gemini Key বসান।');
         const url = p === 'groq' ? 'https://api.groq.com/openai/v1/chat/completions' : 'https://openrouter.ai/api/v1/chat/completions';
         const msgs = systemPrompt ? [{ role: 'system', content: systemPrompt }, ...messagesList] : messagesList;
-        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` }, body: JSON.stringify({ model, messages: msgs, stream: true }), signal });
+        const res = await fetch(url, {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+          body: JSON.stringify({ model, messages: msgs, stream: true, max_tokens: 8192 }), signal
+        });
         if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.error?.message || `HTTP ${res.status}`); }
         const reader = res.body.getReader(), decoder = new TextDecoder(); let fullText = '', buffer = '';
         while (true) {
@@ -812,9 +838,10 @@
       const order = [primary, ...['groq', 'gemini', 'openrouter'].filter(x => x !== primary)].filter(p => cfg.keys?.[p]);
       if (!order.length) { alert('আগে ⚙️ সেটিংসে একটি ফ্রি AI Key সেভ করুন!'); navTo('settings'); throw new Error('Missing AI Key'); }
       let lastErr = null;
+      const trimmed = trimHistoryForRequest(messagesList);
       for (let i = 0; i < order.length; i++) {
         const p = order[i], key = cfg.keys[p], model = cfg.models?.[p] || DEFAULTS[p].model;
-        try { return await streamSingleProvider(p, key, model, messagesList, systemPrompt, mediaParts, signal, onToken); }
+        try { return await streamSingleProvider(p, key, model, trimmed, systemPrompt, mediaParts, signal, onToken); }
         catch (e) { if (e.name === 'AbortError') throw e; lastErr = e; }
       }
       throw lastErr || new Error('সব AI লিমিট শেষ।');
@@ -831,7 +858,6 @@
       return html.replace(/\n/g, '<br>');
     }
 
-    // --- PHOTO EDITOR & VIDEO STUDIO ---
     function loadPhotoEditor(e) { const f = e.target.files[0]; if (!f) return; photoFilter = 'none'; const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { photoImgObj = img; renderPhotoCanvas(); }; img.src = ev.target.result; }; r.readAsDataURL(f); }
     function renderPhotoCanvas() { if (!photoImgObj) return; const c = document.getElementById('photoCanvas'); c.width = photoImgObj.width; c.height = photoImgObj.height; const ctx = c.getContext('2d'); ctx.filter = photoFilter; ctx.drawImage(photoImgObj, 0, 0); }
     function applyPhotoFilter(f) { photoFilter = f; renderPhotoCanvas(); }
@@ -858,6 +884,21 @@
       } catch (e) { loading.textContent = '❌ ' + e.message; }
     }
 
+    // --- VISION CLONE SHORTCUT (SCREENSHOT / VIDEO TO APP) ---
+    function triggerVisionClone(type) {
+      togglePlusMenu();
+      const cfg = getCfg();
+      if (!cfg.keys?.gemini) { alert('📸 ছবি বা ভিডিও দেখে অ্যাপ বানানোর জন্য অনুগ্রহ করে ⚙️ সেটিংসে একটি ফ্রি Google Gemini Key সেভ করুন!'); navTo('settings'); return; }
+      if (type === 'image') document.getElementById('cloneImgInput').click();
+      else document.getElementById('cloneVidInput').click();
+    }
+    async function handleVisionCloneFile(e, type) {
+      if (type === 'image') handleChatImage(e);
+      else await handleChatVideo(e);
+      if (document.getElementById('plusMenu').classList.contains('open')) togglePlusMenu();
+      document.getElementById('chatInput').value = 'এই ছবি/ভিডিওটি ভালোভাবে দেখো এবং হুবহু এটির মতো সুন্দর ডিজাইন ও ফিচারসহ একটি সম্পূর্ণ সিঙ্গেল-ফাইল HTML5 ওয়েবসাইট/অ্যাপ বানিয়ে দাও।';
+    }
+
     function togglePlusMenu() { document.getElementById('plusMenu').classList.toggle('open'); }
     function renderAttachBar() {
       const bar = document.getElementById('attachBar');
@@ -870,9 +911,9 @@
       });
     }
     function removeAttach(idx) { attachments.splice(idx, 1); renderAttachBar(); }
-    function handleChatImage(e) { const f = e.target.files[0]; if (!f) return; togglePlusMenu(); const r = new FileReader(); r.onload = ev => { attachments.push({ type: 'image', name: f.name, mime: f.type || 'image/png', b64: ev.target.result.split(',')[1], dataUrl: ev.target.result }); renderAttachBar(); }; r.readAsDataURL(f); e.target.value = ''; }
+    function handleChatImage(e) { const f = e.target.files[0]; if (!f) return; if (document.getElementById('plusMenu').classList.contains('open')) togglePlusMenu(); const r = new FileReader(); r.onload = ev => { attachments.push({ type: 'image', name: f.name, mime: f.type || 'image/png', b64: ev.target.result.split(',')[1], dataUrl: ev.target.result }); renderAttachBar(); }; r.readAsDataURL(f); e.target.value = ''; }
     async function handleChatVideo(e) {
-      const f = e.target.files[0]; if (!f) return; togglePlusMenu();
+      const f = e.target.files[0]; if (!f) return; if (document.getElementById('plusMenu').classList.contains('open')) togglePlusMenu();
       if (f.size <= 12 * 1024 * 1024) { const r = new FileReader(); r.onload = ev => { attachments.push({ type: 'video', name: '🎬 ' + f.name, mime: f.type || 'video/mp4', b64: ev.target.result.split(',')[1] }); renderAttachBar(); }; r.readAsDataURL(f); }
       else { alert('ভিডিওটি বড় হওয়ায় মূল দৃশ্যগুলো নেওয়া হচ্ছে...'); const frames = await extractVideoFrames(f, 8); frames.forEach((b64, i) => attachments.push({ type: 'image', name: `🎬 দৃশ্য ${i + 1}`, mime: 'image/jpeg', b64 })); renderAttachBar(); }
       e.target.value = '';
@@ -889,7 +930,6 @@
     }
     function handleChatFile(e) { const f = e.target.files[0]; if (!f) return; togglePlusMenu(); const r = new FileReader(); r.onload = ev => { attachments.push({ type: 'file', name: '📄 ' + f.name, text: ev.target.result }); renderAttachBar(); }; r.readAsText(f); e.target.value = ''; }
 
-    // --- CHUNKED VOICE QUEUE (FIXES LONG MESSAGE ROBOT VOICE!) ---
     function pcmBase64ToWavUrl(b64Pcm, sampleRate = 24000) {
       const bin = atob(b64Pcm), pcmLen = bin.length, buf = new ArrayBuffer(44 + pcmLen), view = new DataView(buf);
       const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
@@ -900,71 +940,41 @@
       const bytes = new Uint8Array(buf, 44); for (let i = 0; i < pcmLen; i++) bytes[i] = bin.charCodeAt(i);
       return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
     }
-
     function chunkTextForSpeech(text, maxLen = 240) {
-      const parts = text.split(/(?<=[।?!.\n])\s*/);
-      const chunks = []; let cur = '';
-      for (const p of parts) {
-        if (!p.trim()) continue;
-        if ((cur + ' ' + p).length > maxLen) { if (cur) chunks.push(cur.trim()); cur = p; }
-        else cur += (cur ? ' ' : '') + p;
-      }
-      if (cur.trim()) chunks.push(cur.trim());
-      return chunks;
+      const parts = text.split(/(?<=[।?!.\n])\s*/), chunks = []; let cur = '';
+      for (const p of parts) { if (!p.trim()) continue; if ((cur + ' ' + p).length > maxLen) { if (cur) chunks.push(cur.trim()); cur = p; } else cur += (cur ? ' ' : '') + p; }
+      if (cur.trim()) chunks.push(cur.trim()); return chunks;
     }
-
     function stopSpeaking() {
       ttsQueue = []; ttsPlaying = false;
       if (currentTtsAudio) { try { currentTtsAudio.pause(); } catch (_) {} currentTtsAudio = null; }
       try { if (window.AndroidBridge?.stopSpeak) window.AndroidBridge.stopSpeak(); if (typeof speechSynthesis !== 'undefined' && speechSynthesis) speechSynthesis.cancel(); } catch (_) {}
     }
-
     async function playNextTtsChunk() {
-      if (!ttsQueue.length) {
-        ttsPlaying = false;
-        if (document.getElementById('handsFreeChk').checked) startVoiceChat();
-        return;
-      }
-      ttsPlaying = true;
-      const chunk = ttsQueue.shift();
-      const cfg = getCfg(), gender = cfg.voiceGender || 'female', engine = cfg.voiceEngine || 'smart';
+      if (!ttsQueue.length) { ttsPlaying = false; if (document.getElementById('handsFreeChk').checked) startVoiceChat(); return; }
+      ttsPlaying = true; const chunk = ttsQueue.shift(), cfg = getCfg(), gender = cfg.voiceGender || 'female', engine = cfg.voiceEngine || 'smart';
       if (engine === 'smart' && cfg.keys?.gemini) {
         try {
           const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent?key=${cfg.keys.gemini}`, {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents: [{ parts: [{ text: chunk }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: gender === 'male' ? 'Puck' : 'Kore' } } } } })
           });
-          const d = await r.json(); const b64 = d.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-          if (b64) {
-            currentTtsAudio = new Audio(pcmBase64ToWavUrl(b64));
-            currentTtsAudio.onended = () => playNextTtsChunk();
-            currentTtsAudio.onerror = () => playNextTtsChunk();
-            await currentTtsAudio.play(); return;
-          }
+          const d = await r.json(), b64 = d.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+          if (b64) { currentTtsAudio = new Audio(pcmBase64ToWavUrl(b64)); currentTtsAudio.onended = () => playNextTtsChunk(); currentTtsAudio.onerror = () => playNextTtsChunk(); await currentTtsAudio.play(); return; }
         } catch (_) {}
       }
-      // Fallback to native phone voice
       try {
-        if (window.AndroidBridge?.speakGender) {
-          window.AndroidBridge.speakGender(chunk, gender);
-          setTimeout(() => playNextTtsChunk(), Math.min(7000, chunk.length * 65));
-          return;
-        }
-        if (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') {
-          const u = new SpeechSynthesisUtterance(chunk); u.lang = 'bn-BD'; u.pitch = gender === 'male' ? 0.88 : 1.12;
-          u.onend = () => playNextTtsChunk(); speechSynthesis.speak(u); return;
-        }
+        if (window.AndroidBridge?.speakGender) { window.AndroidBridge.speakGender(chunk, gender); setTimeout(() => playNextTtsChunk(), Math.min(7000, chunk.length * 65)); return; }
+        if (typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') { const u = new SpeechSynthesisUtterance(chunk); u.lang = 'bn-BD'; u.pitch = gender === 'male' ? 0.88 : 1.12; u.onend = () => playNextTtsChunk(); speechSynthesis.speak(u); return; }
       } catch (_) {}
       playNextTtsChunk();
     }
-
     function speakOut(text, force = false) {
       if (!force && !document.getElementById('autoSpeakChk').checked) return;
       stopSpeaking();
       const clean = (text || '').replace(/```[\s\S]*?```/g, 'কোড তৈরি হয়েছে।').replace(/\[\[ACTION:[\s\S]*?\]\]/g, '').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}*#`]/gu, '').trim();
       if (!clean) return;
-      ttsQueue = chunkTextForSpeech(clean);
-      playNextTtsChunk();
+      ttsQueue = chunkTextForSpeech(clean); playNextTtsChunk();
     }
 
     window.onNativeVoiceResult = function(text) { document.getElementById('micBtn').classList.remove('mic-active'); if (text) { document.getElementById('chatInput').value = text; sendChat(); } };
@@ -997,14 +1007,22 @@
     function openFullPreview(code) { document.getElementById('fullPreviewFrame').srcdoc = code; document.getElementById('fullPlayModal').classList.add('open'); }
     function closeFullPreview() { document.getElementById('fullPlayModal').classList.remove('open'); document.getElementById('fullPreviewFrame').srcdoc = ''; }
     function extractHtmlFromText(text) { const m = text.match(/```html\s*([\s\S]*?)```/i); return m ? m[1].trim() : null; }
+    function isHtmlCutOff(text) { return /```html/i.test(text) && !/```html[\s\S]*?```/i.test(text); }
 
-    function attachAiFooter(wrap, rawText) {
+    function attachAiFooter(wrap, rawText, msgDiv) {
+      const old = wrap.querySelector('.msg-actions'); if (old) old.remove();
       const htmlCode = extractHtmlFromText(rawText), actions = document.createElement('div'); actions.className = 'msg-actions';
-      if (htmlCode) {
+
+      if (isHtmlCutOff(rawText)) {
+        const bCont = document.createElement('button'); bCont.className = 'btn green'; bCont.textContent = '⏩ বাকি কোড সম্পূর্ণ করো';
+        bCont.onclick = () => continueCutOffCode(rawText, msgDiv, wrap);
+        actions.appendChild(bCont);
+      } else if (htmlCode) {
         const b1 = document.createElement('button'); b1.className = 'btn green'; b1.textContent = '▶️ ফুল-স্ক্রিন'; b1.onclick = () => openFullPreview(htmlCode);
+        const bEd = document.createElement('button'); bEd.className = 'btn sec'; bEd.textContent = '🛠️ বিল্ডার'; bEd.onclick = () => { document.getElementById('generatedHtml').value = htmlCode; document.getElementById('previewFrame').srcdoc = htmlCode; navTo('builder'); };
         const bDl = document.createElement('button'); bDl.className = 'btn sec'; bDl.textContent = '⬇️ HTML'; bDl.onclick = () => downloadTextFileSafe('nexus-app-' + Date.now() + '.html', htmlCode, 'text/html');
         const b2 = document.createElement('button'); b2.className = 'btn violet'; b2.textContent = '⚡ APK'; b2.onclick = () => buildApkFromChat(htmlCode);
-        actions.appendChild(b1); actions.appendChild(bDl); actions.appendChild(b2);
+        actions.appendChild(b1); actions.appendChild(bEd); actions.appendChild(bDl); actions.appendChild(b2);
       }
       const cBtn = document.createElement('button'); cBtn.className = 'mini-btn'; cBtn.textContent = '📋 কপি'; cBtn.onclick = () => { navigator.clipboard.writeText(rawText); cBtn.textContent = '✅'; setTimeout(() => cBtn.textContent = '📋 কপি', 1200); };
       const sBtn = document.createElement('button'); sBtn.className = 'mini-btn'; sBtn.textContent = '🔊 শুনুন'; sBtn.onclick = () => speakOut(rawText, true);
@@ -1012,12 +1030,28 @@
       actions.appendChild(cBtn); actions.appendChild(sBtn); actions.appendChild(rBtn); wrap.appendChild(actions);
     }
 
+    async function continueCutOffCode(existingText, msgDiv, wrap) {
+      const tail = existingText.slice(-350);
+      const promptCont = `Your previous HTML response cut off mid-way. Continue IMMEDIATELY from the exact character where you stopped (DO NOT repeat earlier lines or \`\`\`html, just finish the rest of the HTML and close with \`\`\`):\n\n...${tail}`;
+      msgDiv.classList.remove('rendered');
+      try {
+        const rest = await callAIStream([{ role: 'user', content: promptCont }], 'Continue the exact HTML code seamlessly and close with ```.', [], null, partial => {
+          msgDiv.textContent = existingText + partial;
+        });
+        const combined = existingText + rest;
+        msgDiv.classList.add('rendered'); msgDiv.innerHTML = renderMarkdownSafe(combined);
+        attachAiFooter(wrap, combined, msgDiv);
+        const msgs = getCurrentMessages();
+        if (msgs.length && msgs[msgs.length - 1].role === 'assistant') { msgs[msgs.length - 1].content = combined; saveCurrentMessages(msgs); }
+      } catch (e) { alert('❌ ' + e.message); }
+    }
+
     function addMsgBubble(text, role, isWelcome = false) {
       const box = document.getElementById('chatBox'), wrap = document.createElement('div'); wrap.className = 'msg-wrap ' + role;
       const div = document.createElement('div'); div.className = 'msg ' + role;
       if (role === 'user') div.textContent = text;
       else { div.classList.add('rendered'); div.innerHTML = renderMarkdownSafe(text); }
-      wrap.appendChild(div); if (role === 'ai' && !isWelcome) attachAiFooter(wrap, text);
+      wrap.appendChild(div); if (role === 'ai' && !isWelcome) attachAiFooter(wrap, text, div);
       box.appendChild(wrap); box.scrollTop = box.scrollHeight; return div;
     }
 
@@ -1027,12 +1061,12 @@
         box.innerHTML = `<div class="welcome-hero">
           <div style="font-size:2.4rem;">⚡</div>
           <h2>কী সাহায্য করতে পারি?</h2>
-          <p class="hint">নির্মাতা: <b>${CREATOR_PROFILE.name}</b> • v14.0 Zero-Lag</p>
+          <p class="hint">নির্মাতা: <b>${CREATOR_PROFILE.name}</b> • v15.0 Mega</p>
           <div class="quick-chips">
+            <button class="chip-btn" onclick="triggerVisionClone('image')">📸 ছবি দেখে অ্যাপ</button>
             <button class="chip-btn" onclick="document.getElementById('imgGenModal').classList.add('open')">🎨 AI ছবি আঁকো</button>
             <button class="chip-btn" onclick="document.getElementById('chatInput').value='একটি সুন্দর ২ডি নিনজা গেম বানিয়ে দাও যাতে সাউন্ড ও মোবাইল বাটন থাকবে';sendChat()">🥷 ২ডি নিনজা গেম</button>
-            <button class="chip-btn" onclick="document.getElementById('chatInput').value='একটি আধুনিক ওয়েবসাইট বানিয়ে দাও';sendChat()">🌐 ওয়েবসাইট</button>
-            <button class="chip-btn" onclick="navTo('feedback')">📝 মতামত পাঠাও</button>
+            <button class="chip-btn" onclick="navTo('notes')">📓 স্মার্ট নোট</button>
           </div>
         </div>`;
         return;
@@ -1046,7 +1080,7 @@
       return `${persona}${creatorLock}
 RULES:
 1. If user asks to edit a photo ("ছবি এডিট"), DO NOT write HTML code—instead reply politely and include [[ACTION:OPEN_PHOTO_EDITOR]].
-2. If asked to build a website/app/game, output complete single-file HTML5 inside \`\`\`html ... \`\`\` fences. For 2D games, ALWAYS include working mobile touch buttons + Web Audio API sound effects.
+2. If asked to build a website/app/game (or clone a screenshot/video), output complete single-file HTML5 inside \`\`\`html ... \`\`\` fences. For 2D games, ALWAYS include mobile touch buttons + Web Audio API sound effects.
 3. Phone control tags: [[ACTION:TORCH_ON]], [[ACTION:TORCH_OFF]], [[ACTION:BUBBLE_ON]], [[ACTION:OPEN_APP|Name]], [[ACTION:HOME]], [[ACTION:BACK]], [[ACTION:DIAL|Number]].
 Reply clearly in Bengali.`;
     }
@@ -1062,10 +1096,10 @@ Reply clearly in Bengali.`;
       const mediaParts = []; let labelPrefix = '';
       attachments.forEach(a => { if (a.type === 'file') text += `\n\n[ফাইল: ${a.name}]\n${a.text}`; else { mediaParts.push({ mime: a.mime, b64: a.b64 }); labelPrefix += `[${a.name}] `; } });
       addMsgBubble(labelPrefix + text, 'user'); attachments = []; renderAttachBar();
+      bumpUsageCount();
 
       const msgs = getCurrentMessages(); msgs.push({ role: 'user', content: text });
-      const loading = addMsgBubble('⚡ ...', 'ai', true);
-      loading.classList.remove('rendered'); // Fast plain-text during stream -> ZERO LAG!
+      const loading = addMsgBubble('⚡ ...', 'ai', true); loading.classList.remove('rendered');
       const box = document.getElementById('chatBox');
       currentAbortCtrl = new AbortController(); sendBtn.textContent = '⏹️'; let partialText = '';
       try {
@@ -1074,7 +1108,7 @@ Reply clearly in Bengali.`;
         });
         finalReply = executeAiActions(finalReply);
         loading.classList.add('rendered'); loading.innerHTML = renderMarkdownSafe(finalReply);
-        attachAiFooter(loading.parentElement, finalReply); msgs.push({ role: 'assistant', content: finalReply });
+        attachAiFooter(loading.parentElement, finalReply, loading); msgs.push({ role: 'assistant', content: finalReply });
         saveCurrentMessages(msgs, text); speakOut(finalReply);
       } catch (e) {
         if (e.name === 'AbortError') { loading.classList.add('rendered'); loading.innerHTML = renderMarkdownSafe(partialText + '\n\n⏹️ *(থামানো হয়েছে)*'); }
@@ -1093,7 +1127,7 @@ Reply clearly in Bengali.`;
           loading.textContent = partial; box.scrollTop = box.scrollHeight;
         });
         reply = executeAiActions(reply); loading.classList.add('rendered'); loading.innerHTML = renderMarkdownSafe(reply);
-        attachAiFooter(loading.parentElement, reply); msgs.push({ role: 'assistant', content: reply });
+        attachAiFooter(loading.parentElement, reply, loading); msgs.push({ role: 'assistant', content: reply });
         saveCurrentMessages(msgs); speakOut(reply);
       } catch (e) { if (e.name !== 'AbortError') loading.textContent = '❌ ' + e.message; }
       finally { currentAbortCtrl = null; sendBtn.textContent = '➤'; }
@@ -1104,7 +1138,7 @@ Reply clearly in Bengali.`;
       const out = document.getElementById('generatedHtml'), isEdit = document.getElementById('editModeChk').checked && out.value.trim().length > 20;
       const existingCode = out.value.trim(); out.value = '⏳ প্রিমিয়াম কোড তৈরি হচ্ছে...';
       try {
-        const sys = 'Return ONLY a complete single-file HTML5 app (no markdown fences). If building a game, include crisp vector/canvas graphics, particle effects, Web Audio API sound effects, and working mobile on-screen touch controls. If building a website/app, use modern dark/glassmorphic UI, responsive layout, and interactive features.';
+        const sys = 'Return ONLY a complete single-file HTML5 app (no markdown fences). If building a game, include crisp canvas graphics, particle effects, Web Audio API sound effects, and working mobile on-screen touch controls.';
         const userMsg = isEdit ? `Existing HTML5 code:\n\n${existingCode}\n\nModify it:\n${promptText}` : promptText;
         let code = await callAIOnce([{ role: 'user', content: userMsg }], sys);
         out.value = code.replace(/^```html\s*/i, '').replace(/^```\s*/i, '').replace(/```\s*$/i, '').trim();
@@ -1113,23 +1147,20 @@ Reply clearly in Bengali.`;
     }
     function downloadBuilderHtml() { const code = document.getElementById('generatedHtml').value.trim(); if (!code) return alert('আগে কোড তৈরি করুন!'); downloadTextFileSafe('dark-nexus-app-' + Date.now() + '.html', code, 'text/html'); }
 
-    // --- 1-CLICK LIVE WEBSITE PUBLISH (GITHUB PAGES) ---
     async function publishToGitHubPages() {
-      const code = document.getElementById('generatedHtml').value.trim();
-      const st = document.getElementById('liveSiteStatus');
-      if (!code) return alert('আগে ওয়েবসাইট বা গেমের কোড তৈরি করুন!');
+      const code = document.getElementById('generatedHtml').value.trim(), st = document.getElementById('liveSiteStatus');
+      if (!code) return alert('আগে কোড তৈরি করুন!');
       const cfg = getCfg(), token = cfg.ghToken;
-      if (!token) { alert('আগে ⚙️ সেটিংসে GitHub Token সেভ করুন!'); navTo('settings'); return; }
+      if (!token) { alert('আগে সেটিংসে GitHub Token সেভ করুন!'); navTo('settings'); return; }
       const siteRepo = 'nexus-live-' + Math.floor(Math.random() * 9000 + 1000);
       try {
-        st.textContent = '⏳ লাইভ ওয়েবসাইট পাবলিশ হচ্ছে...';
-        const owner = (await ghFetch('/user', token)).login;
+        st.textContent = '⏳ লাইভ ওয়েবসাইট পাবলিশ হচ্ছে...'; const owner = (await ghFetch('/user', token)).login;
         await ghFetch('/user/repos', token, 'POST', { name: siteRepo, private: false, auto_init: true });
         await new Promise(r => setTimeout(r, 2500));
         await pushFile(owner, siteRepo, token, 'index.html', code);
         try { await ghFetch(`/repos/${owner}/${siteRepo}/pages`, token, 'POST', { source: { branch: 'main', path: '/' } }); } catch (_) {}
         const liveUrl = `https://${owner}.github.io/${siteRepo}/`;
-        st.innerHTML = `✅ লাইভ ওয়েবসাইট তৈরি! (১ মিনিট পর লিংকে ঢুকুন): <a href="${liveUrl}" target="_blank" style="color:#10b981;">${liveUrl}</a>`;
+        st.innerHTML = `✅ লাইভ লিংক: <a href="${liveUrl}" target="_blank" style="color:#10b981;">${liveUrl}</a>`;
       } catch (e) { st.textContent = '❌ ' + e.message; }
     }
 
