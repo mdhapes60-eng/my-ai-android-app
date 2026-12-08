@@ -7,12 +7,29 @@ import android.util.Base64; import android.webkit.*; import android.widget.Toast
 public class MainActivity extends Activity {
     public static MainActivity activeInstance;
     public static boolean readNotifsEnabled = false;
+    public static boolean batteryCareEnabled = true;
+    private int lastBatterySpoken = -1;
     private WebView webView; private ValueCallback<Uri[]> filePathCallback; private TextToSpeech tts; private SpeechRecognizer sr;
+
+    private final BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context ctx, Intent intent) {
+            if (!batteryCareEnabled || tts == null) return;
+            int level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+            int scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            int pct = (int) ((level * 100f) / scale);
+            if (pct == lastBatterySpoken) return;
+            if (pct == 15) { lastBatterySpoken = 15; speakNotification("এই যে! আমার চার্জ মাত্র পনেরো পার্সেন্ট আছে, তাড়াতাড়ি চার্জে দাও না হলে তো আমি ঘুমিয়ে পড়বো!"); }
+            else if (pct == 20) { lastBatterySpoken = 20; speakNotification("আমার চার্জ বিশ পার্সেন্ট হয়ে গেছে, প্লিজ এখনই চার্জে লাগিয়ে দাও!"); }
+            else if (pct == 50) { lastBatterySpoken = 50; speakNotification("আমার চার্জ এখন পঞ্চাশ পার্সেন্ট, মোটামুটি ভালো আছি!"); }
+            else if (pct == 100) { lastBatterySpoken = 100; speakNotification("আমার পেট ভরে গেছে, একশো পার্সেন্ট চার্জ ফুল! আপনি আমার অনেক যত্ন নেন, এবার চার্জারটা খুলে ফেলুন!"); }
+        }
+    };
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState); activeInstance = this;
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         tts = new TextToSpeech(this, s -> { if (s == TextToSpeech.SUCCESS) tts.setLanguage(new Locale("bn", "BD")); });
+        registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         sr = SpeechRecognizer.createSpeechRecognizer(this);
         sr.setRecognitionListener(new RecognitionListener() {
             @Override public void onReadyForSpeech(Bundle b) {}
@@ -34,9 +51,7 @@ public class MainActivity extends Activity {
         webView = new WebView(this); WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true); ws.setDomStorageEnabled(true); ws.setMediaPlaybackRequiresUserGesture(false); ws.setAllowFileAccess(true); ws.setAllowContentAccess(true);
         webView.setWebViewClient(new WebViewClient());
-        webView.setDownloadListener((url, ua, cd, mime, len) -> {
-            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
-        });
+        webView.setDownloadListener((url, ua, cd, mime, len) -> { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {} });
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(final PermissionRequest r) { runOnUiThread(() -> r.grant(r.getResources())); }
             @Override public boolean onShowFileChooser(WebView wv, ValueCallback<Uri[]> cb, FileChooserParams p) {
@@ -57,8 +72,7 @@ public class MainActivity extends Activity {
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 ContentValues cv = new ContentValues();
-                cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
-                cv.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, fileName); cv.put(MediaStore.Downloads.MIME_TYPE, mimeType);
                 cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                 Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
                 if (uri != null) { try (OutputStream os = getContentResolver().openOutputStream(uri)) { os.write(bytes); } }
@@ -68,9 +82,7 @@ public class MainActivity extends Activity {
                 try (FileOutputStream fos = new FileOutputStream(new File(dir, fileName))) { fos.write(bytes); }
             }
             runOnUiThread(() -> Toast.makeText(MainActivity.this, "✅ Downloads-এ সেভ হয়েছে: " + fileName, Toast.LENGTH_LONG).show());
-        } catch (Exception e) {
-            runOnUiThread(() -> Toast.makeText(MainActivity.this, "❌ সেভ ব্যর্থ: " + e.getMessage(), Toast.LENGTH_LONG).show());
-        }
+        } catch (Exception e) { runOnUiThread(() -> Toast.makeText(MainActivity.this, "❌ সেভ ব্যর্থ: " + e.getMessage(), Toast.LENGTH_LONG).show()); }
     }
     private void requestAllPerms() {
         ArrayList<String> list = new ArrayList<>();
@@ -97,18 +109,14 @@ public class MainActivity extends Activity {
             filePathCallback.onReceiveValue(result); filePathCallback = null;
         }
     }
-    @Override protected void onDestroy() { super.onDestroy(); activeInstance = null; if (sr != null) sr.destroy(); if (tts != null) tts.shutdown(); }
+    @Override protected void onDestroy() { super.onDestroy(); activeInstance = null; try { unregisterReceiver(batteryReceiver); } catch (Exception ignored) {} if (sr != null) sr.destroy(); if (tts != null) tts.shutdown(); }
     public class AndroidBridge {
-        @JavascriptInterface public void saveTextToDownloads(String fileName, String content, String mimeType) {
-            writeBytesToDownloads(fileName, content.getBytes(java.nio.charset.StandardCharsets.UTF_8), mimeType);
-        }
-        @JavascriptInterface public void saveBase64ToDownloads(String fileName, String b64, String mimeType) {
-            writeBytesToDownloads(fileName, Base64.decode(b64, Base64.DEFAULT), mimeType);
-        }
+        @JavascriptInterface public void saveTextToDownloads(String fileName, String content, String mimeType) { writeBytesToDownloads(fileName, content.getBytes(java.nio.charset.StandardCharsets.UTF_8), mimeType); }
+        @JavascriptInterface public void saveBase64ToDownloads(String fileName, String b64, String mimeType) { writeBytesToDownloads(fileName, Base64.decode(b64, Base64.DEFAULT), mimeType); }
         @JavascriptInterface public void toast(String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
         @JavascriptInterface public void setReadNotifs(boolean on) { readNotifsEnabled = on; }
+        @JavascriptInterface public void setBatteryCare(boolean on) { batteryCareEnabled = on; }
         @JavascriptInterface public void openNotifListenerSettings() { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
-        @JavascriptInterface public void setMediaAudioMode() { runOnUiThread(() -> setMediaMode()); }
         @JavascriptInterface public void speakGender(String txt, String gender) {
             if (tts == null) return;
             tts.setLanguage(new Locale("bn", "BD")); boolean isMale = "male".equalsIgnoreCase(gender);
@@ -127,14 +135,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void stopSpeak() { if (tts != null) tts.stop(); }
         @JavascriptInterface public void startVoiceInput(String lang) { runOnUiThread(() -> { try { sr.cancel(); } catch (Exception ignored) {} Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH); i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM); i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang != null ? lang : "bn-BD"); i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "bn-BD"); i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 550L); sr.startListening(i); }); }
         @JavascriptInterface public void goHome() { Intent home = new Intent(Intent.ACTION_MAIN); home.addCategory(Intent.CATEGORY_HOME); home.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(home); }
-        @JavascriptInterface public void startCallService() { Intent i = new Intent(MainActivity.this, CallForegroundService.class); if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i); if (Settings.canDrawOverlays(MainActivity.this)) startService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
-        @JavascriptInterface public void stopCallService() { stopService(new Intent(MainActivity.this, CallForegroundService.class)); stopService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
-        @JavascriptInterface public void requestOverlay() { if (!Settings.canDrawOverlays(MainActivity.this)) startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); }
-        @JavascriptInterface public void startBubble() { if (!Settings.canDrawOverlays(MainActivity.this)) requestOverlay(); else startService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
+        @JavascriptInterface public void startBubble() { if (!Settings.canDrawOverlays(MainActivity.this)) startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); else startService(new Intent(MainActivity.this, FloatingBubbleService.class)); }
         @JavascriptInterface public void openAccessibility() { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         @JavascriptInterface public void doGlobalAction(int code) { if (AssistantAccessibilityService.instance != null) AssistantAccessibilityService.instance.runGlobal(code); else openAccessibility(); }
         @JavascriptInterface public void dialPhone(String num) { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + num))); }
-        @JavascriptInterface public void callContact(String name) { String num = findPhone(name); if (num != null) startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + num))); else toast("Contact not found: " + name); }
         @JavascriptInterface public void toggleFlashlight(boolean on) { try { CameraManager cm = (CameraManager) getSystemService(Context.CAMERA_SERVICE); cm.setTorchMode(cm.getCameraIdList()[0], on); } catch (Exception ignored) {} }
         @JavascriptInterface public void launchAppByName(String rawName) {
             String q = rawName.toLowerCase().trim();
