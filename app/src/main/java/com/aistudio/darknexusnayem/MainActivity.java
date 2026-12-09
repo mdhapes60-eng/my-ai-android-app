@@ -28,7 +28,16 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState); activeInstance = this;
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
-        tts = new TextToSpeech(this, s -> { if (s == TextToSpeech.SUCCESS) tts.setLanguage(new Locale("bn", "BD")); });
+        tts = new TextToSpeech(this, s -> {
+            if (s == TextToSpeech.SUCCESS) {
+                tts.setLanguage(new Locale("bn", "BD"));
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) {}
+                    @Override public void onError(String id) { if ("tts_g".equals(id)) runOnUiThread(() -> webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone()", null)); }
+                    @Override public void onDone(String id) { if ("tts_g".equals(id)) runOnUiThread(() -> webView.evaluateJavascript("window.onAndroidTtsDone && window.onAndroidTtsDone()", null)); }
+                });
+            }
+        });
         registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         sr = SpeechRecognizer.createSpeechRecognizer(this);
         sr.setRecognitionListener(new RecognitionListener() {
@@ -116,6 +125,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void toast(String msg) { runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show()); }
         @JavascriptInterface public void setReadNotifs(boolean on) { readNotifsEnabled = on; }
         @JavascriptInterface public void setBatteryCare(boolean on) { batteryCareEnabled = on; }
+        @JavascriptInterface public void requestAllPermsNow() { runOnUiThread(() -> requestAllPerms()); }
+        @JavascriptInterface public void requestIgnoreBattery() { startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); }
         @JavascriptInterface public void openNotifListenerSettings() { startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); }
         @JavascriptInterface public void speakGender(String txt, String gender) {
             if (tts == null) return;
