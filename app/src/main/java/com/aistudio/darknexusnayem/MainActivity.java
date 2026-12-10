@@ -1,7 +1,7 @@
 package com.aistudio.darknexusnayem;
 import android.Manifest; import android.app.Activity; import android.content.*; import android.content.pm.*;
-import android.database.Cursor; import android.hardware.camera2.CameraManager; import android.media.AudioManager; import android.net.Uri; import android.os.*;
-import android.provider.*; import android.speech.*; import android.speech.tts.*; import android.telephony.SmsManager;
+import android.hardware.camera2.CameraManager; import android.media.AudioManager; import android.net.Uri; import android.os.*;
+import android.provider.*; import android.speech.*; import android.speech.tts.*;
 import android.util.Base64; import android.webkit.*; import android.widget.Toast; import java.io.*; import java.util.*;
 
 public class MainActivity extends Activity {
@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
             @Override public void onResults(Bundle r) {
                 setMediaMode(); ArrayList<String> m = r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (m != null && !m.isEmpty()) {
-                    String safe = m.get(0).replace("\\", "\\\\").replace("'", "\\'");
+                    String safe = m.get(0).replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ").replace("\r", "");
                     runOnUiThread(() -> { webView.evaluateJavascript("window.onNativeVoiceResult && window.onNativeVoiceResult('" + safe + "')", null); });
                 }
             }
@@ -74,6 +74,13 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge"); setContentView(webView);
         requestAllPerms(); webView.loadUrl("file:///android_asset/index.html");
+    }
+    @Override public void onBackPressed() {
+        if (webView != null) {
+            webView.evaluateJavascript("(function(){return window.handleAndroidBack ? window.handleAndroidBack() : false;})()", v -> {
+                if (!"true".equals(v)) finish();
+            });
+        } else super.onBackPressed();
     }
     public void speakNotification(String msg) { runOnUiThread(() -> { if (tts != null) tts.speak(msg, TextToSpeech.QUEUE_ADD, null, "notif1"); }); }
     private void setMediaMode() { AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE); if (am != null) { am.setMode(AudioManager.MODE_NORMAL); am.setSpeakerphoneOn(true); } }
@@ -103,13 +110,6 @@ public class MainActivity extends Activity {
             if (checkSelfPermission(Manifest.permission.READ_MEDIA_VIDEO) != PackageManager.PERMISSION_GRANTED) list.add(Manifest.permission.READ_MEDIA_VIDEO);
         } else if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) list.add(Manifest.permission.READ_EXTERNAL_STORAGE);
         if (!list.isEmpty()) requestPermissions(list.toArray(new String[0]), 101);
-    }
-    private String findPhone(String name) {
-        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null;
-        Cursor cur = getContentResolver().query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, new String[]{ ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER }, null, null, null);
-        if (cur == null) return null;
-        while (cur.moveToNext()) { String dn = cur.getString(0), num = cur.getString(1); if (dn != null && dn.toLowerCase().contains(name.toLowerCase())) { cur.close(); return num; } }
-        cur.close(); return null;
     }
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
