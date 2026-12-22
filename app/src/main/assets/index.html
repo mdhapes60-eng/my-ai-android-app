@@ -2,138 +2,215 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<title>DARK NEXUS CYBER SUITE - v15.0 [Cyber Security & Recovery]</title>
+<title>স্টাইলিশ নেম জেনারেটর – DARK NEXUS v18.0</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Tiro+Bangla:wght@400;700&display=swap');
-*{margin:0;padding:0;box-sizing:border-box;user-select:none}
-html,body{width:100%;height:100%;background:#05030a;font-family:'Share Tech Mono','Tiro Bangla',monospace;color:#00ff66;overflow:hidden}
-
-.terminal-container{display:flex;flex-direction:column;height:100vh;padding:12px;background:rgba(5,3,10,0.96);box-shadow:inset 0 0 25px rgba(0,255,102,0.25)}
-.header{font-size:1.05rem;color:#00ffff;border-bottom:1px solid #00ff66;padding-bottom:6px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.output-area{flex:1;overflow-y:auto;font-size:1.05rem;line-height:1.55;white-space:pre-wrap;word-break:break-all;padding-right:5px;margin-bottom:8px}
-.input-line{display:flex;align-items:center;font-size:1.1rem;border-top:1px dashed #00ff66;padding-top:8px}
-.prompt{color:#ff007f;margin-right:8px;font-weight:bold}
-#cmdInput{flex:1;background:transparent;border:none;color:#00ff66;font-family:'Share Tech Mono',monospace;font-size:1.1rem;outline:none}
-
-/* এথিক্যাল হ্যাকিং ও সিকিউরিটি শর্টকাট কিবোর্ড রো */
-.termux-keys{display:flex;gap:6px;overflow-x:auto;padding:6px 0;background:#10091d;border-radius:6px;margin-bottom:8px}
-.key-btn{background:#1a0f2e;color:#00ffff;border:1px solid #00ff66;padding:5px 12px;border-radius:4px;cursor:pointer;font-family:monospace;font-size:0.9rem;white-space:nowrap;transition:0.2s}
-.key-btn:active{background:#00ff66;color:#000}
+    body{
+        margin:0; padding:0;
+        font-family:'Kalam','Share Tech Mono',cursive;
+        background:#0a0a0a;
+        color:#00ff88;
+        display:flex;
+        flex-direction:column;
+        align-items:center;
+        min-height:100vh;
+    }
+    h1{
+        margin:20px 0 10px;
+        font-size:2rem;
+        text-align:center;
+        color:#ffea00;
+    }
+    .search-box{
+        width:90%;
+        max-width:500px;
+        display:flex;
+        gap:8px;
+        margin-bottom:15px;
+    }
+    .search-box input{
+        flex:1;
+        padding:12px 10px;
+        font-size:1.1rem;
+        border:2px solid #00ff88;
+        border-radius:6px;
+        background:#111;
+        color:#00ff88;
+        outline:none;
+    }
+    .search-box button{
+        padding:12px 20px;
+        font-size:1.1rem;
+        border:none;
+        border-radius:6px;
+        background:#00ff88;
+        color:#000;
+        cursor:pointer;
+        transition:background .2s;
+    }
+    .search-box button:hover{
+        background:#66ffcc;
+    }
+    .results{
+        width:90%;
+        max-width:800px;
+        display:grid;
+        grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+        gap:12px;
+    }
+    .card{
+        background:#111;
+        border:2px solid #00ff88;
+        border-radius:8px;
+        padding:12px;
+        position:relative;
+        word-break:break-all;
+        cursor:pointer;
+        transition:transform .2s,background .2s;
+    }
+    .card:hover{
+        transform:scale(1.03);
+        background:#1a1a1a;
+    }
+    .copy-btn{
+        position:absolute;
+        top:6px; right:6px;
+        background:#ffea00;
+        border:none;
+        border-radius:4px;
+        padding:2px 6px;
+        font-size:0.8rem;
+        cursor:pointer;
+        opacity:0;
+        transition:opacity .2s;
+    }
+    .card:hover .copy-btn{opacity:1;}
+    .footer{
+        margin-top:auto;
+        padding:10px;
+        font-size:0.9rem;
+        color:#666;
+    }
+    @media (max-width:480px){
+        h1{font-size:1.6rem;}
+        .search-box input,.search-box button{font-size:1rem;}
+    }
 </style>
 </head>
 <body>
 
-<div class="terminal-container">
-    <div class="header">
-        <span>DARK NEXUS v15.0 [Cyber Security & Recovery]</span>
-        <span style="color:#ffdf00">Owner: নাঈম ভাই</span>
-    </div>
-    
-    <div class="output-area" id="outputArea">
-DARK NEXUS CYBER SUITE v15.0 (Authorized Terminal)
-[PERMANENT CREATOR]: নাঈম ভাই ( পাথরঘাটা, বরগুনা )
-[MISSION]: Ethical Hacking Awareness & Account Recovery Assistance
-Type 'help' to see available security & recovery commands.
-──────────────────────────────────────────────────────────
+<h1>স্টাইলিশ নেম জেনারেটর</h1>
+
+<div class="search-box">
+    <input type="text" id="nameInput" placeholder="আপনার নাম লিখুন... (উদা: রাহুল)">
+    <button onclick="generate()">সার্চ</button>
 </div>
 
-    <!-- সিকিউরিটি ও রিকভারি শর্টকাট কিবোর্ড -->
-    <div class="termux-keys">
-        <button class="key-btn" onclick="insertKey('help')">help</button>
-        <button class="key-btn" onclick="insertKey('recovery')">recovery</button>
-        <button class="key-btn" onclick="insertKey('scam-alert')">scam-alert</button>
-        <button class="key-btn" onclick="insertKey('passcheck')">passcheck</button>
-        <button class="key-btn" onclick="insertKey('osint-scan')">osint-scan</button>
-        <button class="key-btn" onclick="insertKey('clear')">clear</button>
-        <button class="key-btn" onclick="insertKey('creator')">creator</button>
-    </div>
+<div class="results" id="resultContainer"></div>
 
-    <div class="input-line">
-        <span class="prompt">security@nexus:~$</span>
-        <input type="text" id="cmdInput" autofocus autocomplete="off" autocapitalize="off">
-    </div>
+<div class="footer">
+    Developed by <b>নাঈম ভাই (DARK NEXUS)</b> | © 2026
 </div>
 
 <script>
-/* Web Audio API সাউন্ড ইফেক্ট */
-const AC = new (window.AudioContext||window.webkitAudioContext)();
-function playBeep(freq=650, duration=0.03){
-    if(AC.state==='suspended') AC.resume();
-    let o = AC.createOscillator(), g = AC.createGain();
-    o.type = 'sine'; o.frequency.value = freq;
-    g.gain.value = 0.08;
-    o.connect(g); g.connect(AC.destination);
-    o.start(); o.stop(AC.currentTime + duration);
+/* ---------- Helper Functions ---------- */
+function leet(str){
+    const map={'a':'4','e':'3','i':'1','o':'0','s':'5','t':'7','A':'4','E':'3','I':'1','O':'0','S':'5','T':'7'};
+    return str.replace(/[aeiosAEIOS]/g,ch=>map[ch]||ch);
+}
+function reverse(str){return str.split('').reverse().join('');}
+function surround(str, sym){return sym+str+sym;}
+function fancyUnicode(str){
+    const fancy='𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟';
+    const plain='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    return str.split('').map(ch=> {
+        const idx=plain.indexOf(ch);
+        return idx!==-1? fancy[idx] : ch;
+    }).join('');
+}
+function randomEmoji(){
+    const emojis=['✨','🔥','💎','🚀','🌟','🎉','🧩','🦾','⚡','🌈','🎈','💥'];
+    return emojis[Math.floor(Math.random()*emojis.length)];
 }
 
-const output = document.getElementById('outputArea');
-const input = document.getElementById('cmdInput');
-
-function print(text, color="#00ff66") {
-    output.innerHTML += `<span style="color:${color}">${text}</span>\n`;
-    output.scrollTop = output.scrollHeight;
-}
-
-function insertKey(val) {
-    input.value = val;
-    input.focus();
-}
-
-input.addEventListener('keydown', function(e) {
-    playBeep(750, 0.02);
-    if(e.key === 'Enter') {
-        let cmd = input.value.trim();
-        print(`security@nexus:~$ ${cmd}`, "#00ffff");
-        processCommand(cmd);
-        input.value = '';
+/* ---------- Main Generator ---------- */
+function generate(){
+    const name=document.getElementById('nameInput').value.trim();
+    const container=document.getElementById('resultContainer');
+    container.innerHTML='';
+    if(!name){
+        alert('দয়া করে নাম লিখুন!');
+        return;
     }
-});
 
-function processCommand(cmd) {
-    let lowerCmd = cmd.toLowerCase();
-    if(lowerCmd === 'help') {
-        print("=== DARK NEXUS CYBER COMMANDS ===");
-        print("  help        - Show available security commands");
-        print("  recovery    - Guide to recover hacked/lost accounts (FB, TikTok, Gmail)");
-        print("  scam-alert  - Learn how to protect yourself from online fraud & phising");
-        print("  passcheck   - Analyze password strength & vulnerability");
-        print("  osint-scan  - Simulate basic open-source intelligence footprint scan");
-        print("  clear       - Clear terminal screen");
-        print("  creator     - Show permanent owner info");
-    } else if(lowerCmd === 'clear') {
-        output.innerHTML = '';
-    } else if(lowerCmd === 'recovery') {
-        print("[*] ACCOUNT RECOVERY & SECURITY PROTOCOL:", "#ffdf00");
-        print("1. Facebook/Meta: Go to facebook.com/hacked. Use trusted contacts or ID upload if email/password changed.");
-        print("2. TikTok: Use registered phone/email -> Forgot Password -> Submit appeal with original creation info.");
-        print("3. Google/Gmail: Use g.co/recover with backup phone & 2FA recovery codes.");
-        print("[!] Tip: Never share OTP or password with anyone, even if they claim to be support!");
-    } else if(lowerCmd === 'scam-alert') {
-        print("[!] ANTI-FRAUD & SCAM AWARENESS 2026:", "#ff416c");
-        print("- Phishing Links: Check URL carefully before logging in.");
-        print("- OTP Fraud: Hackers trick you into telling 6-digit codes. NEVER share OTP.");
-        print("- Fake Jobs/Lotto: If it sounds too good to be true, it's a scam.");
-    } else if(lowerCmd === 'passcheck') {
-        print("Password Security Analyzer loaded.");
-        print("Status: To check your password securely, ensure it has 12+ chars, symbols (!@#), numbers, and mixed cases.");
-        print("Weak passwords (like '123456' or 'password') get cracked in < 1 second!", "#ff416c");
-    } else if(lowerCmd === 'osint-scan') {
-        print("Initializing OSINT footprint simulation...");
-        setTimeout(() => print("[+] Target IP: 192.168.1.105 [SECURE]", "#00b09b"), 400);
-        setTimeout(() => print("[+] Port 80 (HTTP): Open - Web Server Detected", "#00b09b"), 900);
-        setTimeout(() => print("[+] Port 443 (HTTPS): Secured & Encrypted (TLS 1.3)", "#00b09b"), 1400);
-        setTimeout(() => print("[*] OSINT Scan completed safely. No vulnerabilities found.", "#ffdf00"), 1800);
-    } else if(lowerCmd === 'creator') {
-        print("╔════════════════════════════════════════════╗");
-        print("║  Permanent Creator: নাঈম ভাই (Nayem Vai)     ║");
-        print("║  Location: পাথরঘাটা, বরগুনা, বরিশাল       ║");
-        print("║  Mission: Ethical Cyber Awareness & Safety ║");
-        print("╚════════════════════════════════════════════╝", "#ffdf00");
-    } else if(cmd !== '') {
-        print(`bash: ${cmd}: command not found. Type 'help' for security commands.`, "#ff416c");
-    }
+    const styles=[
+        name,
+        name.toUpperCase(),
+        name.toLowerCase(),
+        leet(name),
+        reverse(name),
+        surround(name, '✦'),               // ✦name✦
+        surround(name, '❖'),               // ❖name❖
+        `${randomEmoji()} ${name} ${randomEmoji()}`,
+        fancyUnicode(name),
+        `${name}™`,
+        `🅿️ ${name}`,
+        `🌀${name}🌀`,
+        `${name}💎`,
+        `«${name}»`,
+        `『${name}』`,
+        `${name} ★`,
+        `⚡${name}⚡`,
+        `【${name}】`,
+        `${name} 🎶`,
+        `${name} 🎯`,
+        `${name} 🛡️`,
+        `${name} 🌹`,
+        `${name} 🌌`,
+        `${name} 🧿`
+    ];
+
+    // Remove duplicates
+    const uniq = [...new Set(styles)];
+
+    uniq.forEach(text=>{
+        const card=document.createElement('div');
+        card.className='card';
+        card.textContent=text;
+        card.title='ক্লিক করে কপি করুন';
+        card.onclick=()=>copyToClipboard(text, card);
+        const copyBtn=document.createElement('button');
+        copyBtn.className='copy-btn';
+        copyBtn.textContent='📋';
+        copyBtn.title='ক্লিপবোর্ডে কপি';
+        copyBtn.onclick=e=>{ e.stopPropagation(); copyToClipboard(text, card); };
+        card.appendChild(copyBtn);
+        container.appendChild(card);
+    });
 }
+
+/* ---------- Clipboard Helper ---------- */
+function copyToClipboard(text, element){
+    navigator.clipboard.writeText(text).then(()=>{
+        const origBg=element.style.background;
+        element.style.background='#004400';
+        setTimeout(()=>element.style.background=origBg, 600);
+    }).catch(()=>alert('ক্লিপবোর্ডে কপি করতে ব্যর্থ!'));
+}
+
+/* ---------- Optional: Play beep on generate ---------- */
+function beep(){
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type='sine'; o.frequency.value=750;
+    g.gain.value=0.08;
+    o.connect(g); g.connect(ctx.destination);
+    o.start();
+    o.stop(ctx.currentTime+0.08);
+}
+document.querySelector('button').addEventListener('click',beep);
 </script>
 </body>
 </html>
